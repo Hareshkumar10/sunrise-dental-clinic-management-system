@@ -1,6 +1,29 @@
 # Database
 
-MySQL schema, migrations, and development seed data for the Sunrise Dental Clinic Management System will be maintained in this folder.
+The MySQL database stores staff access, patients, dentists, treatments, appointments, bills, and audit history for the Sunrise Dental Clinic Management System.
 
-Database name: `sunrise_dental_clinic`
+## Database details
+
+- Schema: `sunrise_dental_clinic`
+- Engine: MySQL 8.0+
+- Character set: `utf8mb4`
+- Time zone: application-configured local clinic time
+
+## Migration order
+
+Run the scripts in filename order:
+
+1. `migrations/V1__initial_schema.sql`
+2. `migrations/V2__reference_data.sql`
+3. `verification/verify_schema.sql`
+
+The first migration creates the normalized tables, constraints, indexes, billing triggers, appointment-conflict protection, and reporting views. The second migration inserts safe reference data only. It does not create a default password or store credentials.
+
+## Security
+
+Application database credentials must be supplied through local environment variables or an ignored local configuration file. User passwords are stored as BCrypt hashes by the application and never as plain text.
+
+## Reset policy
+
+The migrations do not drop the schema or existing tables. Any destructive reset must be performed manually only after an explicit backup and approval.
 
