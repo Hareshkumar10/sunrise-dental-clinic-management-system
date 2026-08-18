@@ -1,0 +1,48 @@
+# NetBeans
+/nbproject/private/
+**/nbproject/private/
+/build/
+**/build/
+/dist/
+**/dist/
+/nbbuild/
+**/nbbuild/
+/nbdist/
+**/nbdist/
+/.nb-gradle/
+
+# Maven
+/target/
+**/target/
+.flattened-pom.xml
+
+# IntelliJ and VS Code
+.idea/
+*.iml
+.vscode/
+
+# Java
+*.class
+*.jar
+hs_err_pid*
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+*.keystore
+*.jks
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+
