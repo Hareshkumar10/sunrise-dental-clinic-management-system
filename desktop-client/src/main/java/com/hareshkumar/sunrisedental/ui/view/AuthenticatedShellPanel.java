@@ -33,7 +33,7 @@ public final class AuthenticatedShellPanel extends JPanel {
         navigationPanel.setLayout(new javax.swing.BoxLayout(navigationPanel, javax.swing.BoxLayout.Y_AXIS));
         content.add(new DashboardPanel(session), AppRoute.DASHBOARD.name());
         content.add(new AppointmentPanel(), AppRoute.APPOINTMENTS.name());
-        content.add(new PatientPanel(), AppRoute.PATIENTS.name());
+        content.add(new PatientPanel(session), AppRoute.PATIENTS.name());
         content.add(new BillingPanel(), AppRoute.BILLING.name());
         content.add(new UserManagementPanel(), AppRoute.USERS.name());
         content.add(new ReportsPanel(), AppRoute.REPORTS.name());

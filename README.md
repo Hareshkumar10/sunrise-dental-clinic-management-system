@@ -25,4 +25,4 @@ The application follows a layered, distributed architecture with a Swing client 
 
 ## Status
 
-The Swing navigation foundation, shared domain model, MySQL security schema and database-backed staff authentication are implemented. Login uses bcrypt verification, temporary lockout, recorded attempts and hashed bearer sessions. Feature CRUD services are developed incrementally with automated tests.
+The Swing navigation foundation, shared domain model, MySQL security schema, database-backed staff authentication and patient management are implemented. Patient records support secured registration, search, editing and non-destructive deactivation. Login uses bcrypt verification, temporary lockout, recorded attempts and hashed bearer sessions. Remaining feature services are developed incrementally with automated tests.
