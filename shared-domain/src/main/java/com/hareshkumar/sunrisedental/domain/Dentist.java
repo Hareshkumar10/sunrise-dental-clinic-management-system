@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 
 public final class Dentist {
     private final Long id;
+    private final Long userId;
     private final String dentistCode;
     private final String fullName;
     private final String specialization;
@@ -17,7 +18,15 @@ public final class Dentist {
     public Dentist(Long id, String dentistCode, String fullName, String specialization,
                    String registrationNumber, String contactNumber, String email,
                    BigDecimal consultationFee, boolean active) {
+        this(id, null, dentistCode, fullName, specialization, registrationNumber,
+                contactNumber, email, consultationFee, active);
+    }
+
+    public Dentist(Long id, Long userId, String dentistCode, String fullName, String specialization,
+                   String registrationNumber, String contactNumber, String email,
+                   BigDecimal consultationFee, boolean active) {
         this.id = id;
+        this.userId = userId;
         this.dentistCode = DomainValidation.required(dentistCode, "Dentist code", 20);
         this.fullName = DomainValidation.required(fullName, "Dentist name", 120);
         this.specialization = DomainValidation.optional(specialization, "Specialization", 100);
@@ -29,6 +38,8 @@ public final class Dentist {
     }
 
     public Long getId() { return id; }
+    public Long getUserId() { return userId; }
+    public boolean hasLoginAccount() { return userId != null; }
     public String getDentistCode() { return dentistCode; }
     public String getFullName() { return fullName; }
     public String getSpecialization() { return specialization; }

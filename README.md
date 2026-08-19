@@ -6,14 +6,14 @@ A modern Java application for managing patients, dental appointments, treatments
 
 Designed and developed by **Hareshkumar**.
 
-## Planned architecture
+## Architecture
 
-- `desktop-client` - JavaFX desktop user interface
+- `desktop-client` - Java Swing `JFrame` desktop client with FlatLaf, MigLayout and JFreeChart
 - `backend-api` - Spring Boot REST API and business services
 - `shared-domain` - Shared domain models and validation contracts
 - `database` - MySQL schema, migrations, and development data
 
-The application follows a layered, distributed architecture with a JavaFX client communicating with REST services backed by MySQL.
+The application follows a layered, distributed architecture with a Swing client communicating with REST services backed by MySQL. One `MainApplicationFrame` uses controlled `CardLayout` navigation. Administrators and receptionists require authenticated accounts, dentists may have an optional linked account, and patients remain clinical records without login credentials.
 
 ## Development tools
 
@@ -25,5 +25,4 @@ The application follows a layered, distributed architecture with a JavaFX client
 
 ## Status
 
-Initial project foundation created. Application modules and database implementation will be developed incrementally.
-
+The Swing navigation foundation, shared domain model, REST service foundation and MySQL security schema are implemented. Feature services and production authentication are developed incrementally with automated tests.

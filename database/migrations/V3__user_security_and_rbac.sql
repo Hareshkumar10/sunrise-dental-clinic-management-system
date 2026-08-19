@@ -194,11 +194,11 @@ SELECT r.role_id, p.permission_id
 FROM roles r
 JOIN permissions p ON p.permission_code IN ('PROFILE_SELF_READ', 'PROFILE_SELF_UPDATE')
 WHERE r.role_code IN ('RECEPTIONIST', 'DENTIST')
-ON DUPLICATE KEY UPDATE granted_at = granted_at;
+ON DUPLICATE KEY UPDATE granted_at = role_permissions.granted_at;
 
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.role_id, p.permission_id
 FROM roles r
 CROSS JOIN permissions p
 WHERE r.role_code = 'ADMIN'
-ON DUPLICATE KEY UPDATE granted_at = granted_at;
+ON DUPLICATE KEY UPDATE granted_at = role_permissions.granted_at;
