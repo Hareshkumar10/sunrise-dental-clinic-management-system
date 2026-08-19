@@ -15,9 +15,10 @@ Run the scripts in filename order:
 
 1. `migrations/V1__initial_schema.sql`
 2. `migrations/V2__reference_data.sql`
-3. `verification/verify_schema.sql`
+3. `migrations/V3__user_security_and_rbac.sql`
+4. `verification/verify_schema.sql`
 
-The first migration creates the normalized tables, constraints, indexes, billing triggers, appointment-conflict protection, and reporting views. The second migration inserts safe reference data only. It does not create a default password or store credentials.
+The first migration creates the normalized operational schema. The second inserts safe reference data only. The third adds verified contact details, permission mappings, secure session and verification-token storage, login-attempt tracking, notification history, privacy consent and safeguarded account-closure requests. No migration creates a default password or stores credentials.
 
 ## Security
 
@@ -26,4 +27,3 @@ Application database credentials must be supplied through local environment vari
 ## Reset policy
 
 The migrations do not drop the schema or existing tables. Any destructive reset must be performed manually only after an explicit backup and approval.
-
