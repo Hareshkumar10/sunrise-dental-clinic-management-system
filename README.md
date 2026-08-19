@@ -25,4 +25,4 @@ The application follows a layered, distributed architecture with a Swing client 
 
 ## Status
 
-The Swing navigation foundation, shared domain model, REST service foundation and MySQL security schema are implemented. Feature services and production authentication are developed incrementally with automated tests.
+The Swing navigation foundation, shared domain model, MySQL security schema and database-backed staff authentication are implemented. Login uses bcrypt verification, temporary lockout, recorded attempts and hashed bearer sessions. Feature CRUD services are developed incrementally with automated tests.

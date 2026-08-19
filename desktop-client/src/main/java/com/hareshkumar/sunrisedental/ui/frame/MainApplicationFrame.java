@@ -1,6 +1,7 @@
 package com.hareshkumar.sunrisedental.ui.frame;
 
 import com.hareshkumar.sunrisedental.ui.navigation.AppRoute;
+import com.hareshkumar.sunrisedental.ui.auth.AuthenticationClient;
 import com.hareshkumar.sunrisedental.ui.navigation.NavigationController;
 import com.hareshkumar.sunrisedental.ui.session.SessionContext;
 import com.hareshkumar.sunrisedental.ui.view.AuthenticatedShellPanel;
@@ -25,7 +26,7 @@ public final class MainApplicationFrame extends JFrame {
         navigation.attachShell(shell);
         cards.add(new HomePanel(navigation), AppRoute.HOME.name());
         cards.add(new InitialAdminSetupPanel(navigation), AppRoute.INITIAL_ADMIN_SETUP.name());
-        cards.add(new LoginPanel(navigation, session), AppRoute.LOGIN.name());
+        cards.add(new LoginPanel(navigation, session, new AuthenticationClient()), AppRoute.LOGIN.name());
         cards.add(shell, "AUTHENTICATED");
         setContentPane(cards);
         setMinimumSize(new Dimension(1100, 700));
