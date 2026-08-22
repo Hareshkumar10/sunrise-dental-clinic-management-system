@@ -1,0 +1,19 @@
+# NetBeans private and generated files
+/nbproject/private/
+/build/
+/dist/
+
+# Local configuration and secrets
+/config/application.properties
+*.env
+
+# IDE and operating-system files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+*.tmp
