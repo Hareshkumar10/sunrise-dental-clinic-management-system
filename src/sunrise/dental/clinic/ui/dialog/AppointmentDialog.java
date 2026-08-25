@@ -1,23 +1,319 @@
 package sunrise.dental.clinic.ui.dialog;
-import java.awt.Color;
 
-/** Appointment creation and rescheduling design with availability feedback. */
-public class AppointmentDialog extends javax.swing.JDialog {
- public AppointmentDialog(java.awt.Frame parent,boolean modal){super(parent,modal);initComponents();setSize(new java.awt.Dimension(760,680));setLocationRelativeTo(parent);}
- // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
- private void initComponents(){
-  headerPanel=new javax.swing.JPanel();titleLabel=new javax.swing.JLabel("New appointment");subtitleLabel=new javax.swing.JLabel("Select a patient, dentist, treatment, and available time");formPanel=new javax.swing.JPanel();
-  patientLabel=label("Patient *");patientField=new javax.swing.JTextField();findPatientButton=new javax.swing.JButton("Find patient");dentistLabel=label("Dentist *");dentistComboBox=new javax.swing.JComboBox<>(new String[]{"Select dentist","Dr. Silva","Dr. Perera","Dr. Fernando"});treatmentLabel=label("Treatment *");treatmentComboBox=new javax.swing.JComboBox<>(new String[]{"Select treatment","Consultation","Check-up","Cleaning","Filling","Root canal"});dateLabel=label("Date *");dateField=new javax.swing.JTextField("2026-08-24");timeLabel=label("Time *");timeComboBox=new javax.swing.JComboBox<>(new String[]{"Select time","09:00 AM","10:30 AM","01:00 PM","02:30 PM","04:00 PM"});reasonLabel=label("Reason / notes");reasonArea=new javax.swing.JTextArea(4,20);reasonScrollPane=new javax.swing.JScrollPane(reasonArea);availabilityPanel=new javax.swing.JPanel();availabilityLabel=new javax.swing.JLabel("Availability: Select dentist, date, and time to check");checkButton=new javax.swing.JButton("Check availability");cancelButton=new javax.swing.JButton("Cancel");saveButton=new javax.swing.JButton("Save appointment");
-  setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);setTitle("Appointment | Sunrise Dental Clinic");setMinimumSize(new java.awt.Dimension(690,620));setResizable(false);headerPanel.setBackground(new Color(16,63,70));titleLabel.setFont(new java.awt.Font("Segoe UI",1,24));titleLabel.setForeground(Color.WHITE);subtitleLabel.setForeground(new Color(214,230,228));
-  javax.swing.GroupLayout h=new javax.swing.GroupLayout(headerPanel);headerPanel.setLayout(h);h.setHorizontalGroup(h.createSequentialGroup().addGap(26).addGroup(h.createParallelGroup().addComponent(titleLabel).addComponent(subtitleLabel)).addGap(0,0,Short.MAX_VALUE));h.setVerticalGroup(h.createSequentialGroup().addGap(20).addComponent(titleLabel).addGap(5).addComponent(subtitleLabel).addGap(20));
-  formPanel.setBackground(Color.WHITE);reasonArea.setLineWrap(true);reasonArea.setWrapStyleWord(true);secondary(findPatientButton);secondary(checkButton);secondary(cancelButton);primary(saveButton);availabilityPanel.setBackground(new Color(244,247,246));availabilityLabel.setForeground(new Color(16,63,70));cancelButton.addActionListener(e->dispose());
-  javax.swing.GroupLayout a=new javax.swing.GroupLayout(availabilityPanel);availabilityPanel.setLayout(a);a.setHorizontalGroup(a.createSequentialGroup().addGap(14).addComponent(availabilityLabel).addGap(0,0,Short.MAX_VALUE).addComponent(checkButton,140,140,140).addGap(12));a.setVerticalGroup(a.createSequentialGroup().addGap(10).addGroup(a.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER).addComponent(availabilityLabel).addComponent(checkButton,34,34,34)).addGap(10));
-  javax.swing.GroupLayout f=new javax.swing.GroupLayout(formPanel);formPanel.setLayout(f);f.setHorizontalGroup(f.createSequentialGroup().addGap(28).addGroup(f.createParallelGroup().addComponent(patientLabel).addGroup(f.createSequentialGroup().addComponent(patientField).addGap(10).addComponent(findPatientButton,115,115,115)).addGroup(f.createSequentialGroup().addGroup(f.createParallelGroup().addComponent(dentistLabel).addComponent(dentistComboBox,0,295,Short.MAX_VALUE).addComponent(dateLabel).addComponent(dateField)).addGap(18).addGroup(f.createParallelGroup().addComponent(treatmentLabel).addComponent(treatmentComboBox,0,295,Short.MAX_VALUE).addComponent(timeLabel).addComponent(timeComboBox,0,295,Short.MAX_VALUE))).addComponent(reasonLabel).addComponent(reasonScrollPane).addComponent(availabilityPanel).addGroup(javax.swing.GroupLayout.Alignment.TRAILING,f.createSequentialGroup().addGap(0,0,Short.MAX_VALUE).addComponent(cancelButton,100,100,100).addGap(10).addComponent(saveButton,145,145,145))).addGap(28));
-  f.setVerticalGroup(f.createSequentialGroup().addGap(22).addComponent(patientLabel).addGap(6).addGroup(f.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(patientField,38,38,38).addComponent(findPatientButton,38,38,38)).addGap(16).addGroup(f.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(dentistLabel).addComponent(treatmentLabel)).addGap(6).addGroup(f.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(dentistComboBox,38,38,38).addComponent(treatmentComboBox,38,38,38)).addGap(16).addGroup(f.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(dateLabel).addComponent(timeLabel)).addGap(6).addGroup(f.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(dateField,38,38,38).addComponent(timeComboBox,38,38,38)).addGap(16).addComponent(reasonLabel).addGap(6).addComponent(reasonScrollPane,78,78,78).addGap(16).addComponent(availabilityPanel).addGap(20).addGroup(f.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(cancelButton,38,38,38).addComponent(saveButton,38,38,38)).addGap(22));
-  javax.swing.GroupLayout l=new javax.swing.GroupLayout(getContentPane());getContentPane().setLayout(l);l.setHorizontalGroup(l.createParallelGroup().addComponent(headerPanel).addComponent(formPanel));l.setVerticalGroup(l.createSequentialGroup().addComponent(headerPanel).addComponent(formPanel));pack();
- }// </editor-fold>//GEN-END:initComponents
- private javax.swing.JLabel label(String t){javax.swing.JLabel l=new javax.swing.JLabel(t);l.setFont(new java.awt.Font("Segoe UI",1,13));l.setForeground(new Color(45,59,61));return l;}private void primary(javax.swing.JButton b){b.setBackground(new Color(239,124,69));b.setForeground(Color.WHITE);b.setBorderPainted(false);}private void secondary(javax.swing.JButton b){b.setBackground(Color.WHITE);b.setForeground(new Color(16,63,70));}
- // Variables declaration - do not modify//GEN-BEGIN:variables
- private javax.swing.JPanel availabilityPanel,formPanel,headerPanel;private javax.swing.JLabel availabilityLabel,dateLabel,dentistLabel,patientLabel,reasonLabel,subtitleLabel,timeLabel,titleLabel,treatmentLabel;private javax.swing.JTextField dateField,patientField;private javax.swing.JTextArea reasonArea;private javax.swing.JScrollPane reasonScrollPane;private javax.swing.JComboBox<String> dentistComboBox,timeComboBox,treatmentComboBox;private javax.swing.JButton cancelButton,checkButton,findPatientButton,saveButton;
- // End of variables declaration//GEN-END:variables
+import sunrise.dental.clinic.dao.AppointmentDao.DentistOption;
+import sunrise.dental.clinic.dao.AppointmentDao.TreatmentOption;
+import sunrise.dental.clinic.model.Appointment;
+import sunrise.dental.clinic.model.Patient;
+import sunrise.dental.clinic.service.AppointmentService;
+import sunrise.dental.clinic.service.PatientService;
+
+import java.awt.*;
+import java.sql.SQLException;
+import java.time.*;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+
+import javax.swing.*;
+
+/** Creates and reschedules appointments after checking dentist availability. */
+public final class AppointmentDialog extends JDialog {
+
+    private record PatientOption(long id, String text) {
+        @Override
+        public String toString() {
+            return text;
+        }
+    }
+
+    private final AppointmentService appointmentService = new AppointmentService();
+    private final PatientService patientService = new PatientService();
+    private final Appointment existingAppointment;
+    private final JComboBox<PatientOption> patientCombo = new JComboBox<>();
+    private final JComboBox<DentistOption> dentistCombo = new JComboBox<>();
+    private final JComboBox<TreatmentOption> treatmentCombo = new JComboBox<>();
+    private final JTextField dateField = new JTextField();
+    private final JTextField timeField = new JTextField("09:00");
+    private final JTextArea reasonArea = new JTextArea(4, 20);
+    private final JLabel availabilityLabel =
+            new JLabel("Select the details, then check availability.");
+    private final JLabel errorLabel = new JLabel(" ");
+    private final JButton saveButton = new JButton();
+    private boolean saved;
+
+    public AppointmentDialog(Frame parent, boolean modal) {
+        this(parent, modal, null);
+    }
+
+    public AppointmentDialog(Frame parent, boolean modal, Appointment appointment) {
+        super(parent, modal);
+        existingAppointment = appointment;
+        buildInterface();
+        loadOptions();
+    }
+
+    public boolean isSaved() {
+        return saved;
+    }
+
+    private void buildInterface() {
+        boolean editing = existingAppointment != null;
+        setTitle(
+                (editing ? "Reschedule appointment" : "New appointment")
+                        + " | Sunrise Dental Clinic");
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        setMinimumSize(new Dimension(720, 640));
+        setSize(720, 640);
+        setLayout(new BorderLayout());
+        add(header(editing ? "Reschedule appointment" : "New appointment"), BorderLayout.NORTH);
+        add(form(), BorderLayout.CENTER);
+        add(footer(), BorderLayout.SOUTH);
+        getRootPane().setDefaultButton(saveButton);
+        setLocationRelativeTo(getOwner());
+    }
+
+    private JPanel header(String title) {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBackground(new Color(16, 63, 70));
+        panel.setBorder(BorderFactory.createEmptyBorder(18, 25, 18, 25));
+        JLabel heading = new JLabel(title);
+        heading.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        heading.setForeground(Color.WHITE);
+        heading.setAlignmentX(LEFT_ALIGNMENT);
+        JLabel subtitle = new JLabel("Choose a patient, dentist, treatment and available time");
+        subtitle.setForeground(new Color(214, 230, 228));
+        subtitle.setAlignmentX(LEFT_ALIGNMENT);
+        panel.add(heading);
+        panel.add(Box.createVerticalStrut(5));
+        panel.add(subtitle);
+        return panel;
+    }
+
+    private JPanel form() {
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(BorderFactory.createEmptyBorder(18, 25, 18, 25));
+        addWide(panel, 0, "Patient *", patientCombo);
+        addPair(panel, 2, "Dentist *", dentistCombo, "Treatment *", treatmentCombo);
+        addPair(panel, 4, "Date (YYYY-MM-DD) *", dateField, "Start time (HH:mm) *", timeField);
+
+        GridBagConstraints label = constraints(0, 6);
+        label.gridwidth = 2;
+        panel.add(label("Reason / notes"), label);
+        reasonArea.setLineWrap(true);
+        reasonArea.setWrapStyleWord(true);
+        GridBagConstraints reason = constraints(0, 7);
+        reason.gridwidth = 2;
+        reason.weightx = 1;
+        reason.weighty = 1;
+        reason.fill = GridBagConstraints.BOTH;
+        panel.add(new JScrollPane(reasonArea), reason);
+
+        JPanel availability = new JPanel(new BorderLayout(10, 0));
+        availability.setBackground(new Color(244, 247, 246));
+        availability.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        availabilityLabel.setForeground(new Color(16, 63, 70));
+        JButton checkButton = new JButton("Check availability");
+        checkButton.addActionListener(event -> checkAvailability());
+        availability.add(availabilityLabel, BorderLayout.CENTER);
+        availability.add(checkButton, BorderLayout.EAST);
+        GridBagConstraints availabilityConstraints = constraints(0, 8);
+        availabilityConstraints.gridwidth = 2;
+        availabilityConstraints.weightx = 1;
+        availabilityConstraints.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(availability, availabilityConstraints);
+        return panel;
+    }
+
+    private JPanel footer() {
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 25, 15, 25));
+        errorLabel.setForeground(new Color(178, 50, 50));
+        GridBagConstraints error = constraints(0, 0);
+        error.weightx = 1;
+        error.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(errorLabel, error);
+        JButton cancelButton = new JButton("Cancel");
+        cancelButton.setPreferredSize(new Dimension(100, 38));
+        cancelButton.addActionListener(event -> dispose());
+        panel.add(cancelButton, constraints(1, 0));
+        saveButton.setText(existingAppointment == null ? "Save appointment" : "Update appointment");
+        saveButton.setPreferredSize(new Dimension(155, 38));
+        saveButton.setBackground(new Color(239, 124, 69));
+        saveButton.setForeground(Color.WHITE);
+        saveButton.setBorderPainted(false);
+        saveButton.addActionListener(event -> saveAppointment());
+        panel.add(saveButton, constraints(2, 0));
+        return panel;
+    }
+
+    private void loadOptions() {
+        saveButton.setEnabled(false);
+        try {
+            List<Patient> patients = patientService.findActivePatients("");
+            for (Patient patient : patients) {
+                patientCombo.addItem(
+                        new PatientOption(
+                                patient.id(),
+                                patient.patientNumber() + " — " + patient.fullName()));
+            }
+            for (DentistOption dentist : appointmentService.getDentists())
+                dentistCombo.addItem(dentist);
+            for (TreatmentOption treatment : appointmentService.getTreatments())
+                treatmentCombo.addItem(treatment);
+            if (existingAppointment == null)
+                dateField.setText(LocalDate.now().plusDays(1).toString());
+            else populateExisting();
+            saveButton.setEnabled(true);
+        } catch (SQLException exception) {
+            errorLabel.setText("Appointment options could not be loaded from the database.");
+        }
+    }
+
+    private void populateExisting() {
+        selectPatient(existingAppointment.patientId());
+        selectDentist(existingAppointment.dentistId());
+        selectTreatment(existingAppointment.treatmentId());
+        dateField.setText(existingAppointment.scheduledStart().toLocalDate().toString());
+        timeField.setText(existingAppointment.scheduledStart().toLocalTime().toString());
+        reasonArea.setText(
+                existingAppointment.reason() == null ? "" : existingAppointment.reason());
+    }
+
+    private void checkAvailability() {
+        try {
+            Appointment appointment = formAppointment();
+            boolean available =
+                    appointmentService.isAvailable(
+                            appointment.dentistId(),
+                            appointment.scheduledStart(),
+                            appointment.scheduledEnd(),
+                            appointment.id());
+            availabilityLabel.setText(
+                    available
+                            ? "Available — this time can be booked."
+                            : "Unavailable — choose another dentist or time.");
+            availabilityLabel.setForeground(
+                    available ? new Color(34, 120, 78) : new Color(178, 50, 50));
+        } catch (DateTimeParseException exception) {
+            availabilityLabel.setText("Use YYYY-MM-DD for date and HH:mm for time.");
+            availabilityLabel.setForeground(new Color(178, 50, 50));
+        } catch (IllegalArgumentException | SQLException exception) {
+            availabilityLabel.setText(exception.getMessage());
+            availabilityLabel.setForeground(new Color(178, 50, 50));
+        }
+    }
+
+    private void saveAppointment() {
+        errorLabel.setText(" ");
+        saveButton.setEnabled(false);
+        try {
+            Appointment savedAppointment = appointmentService.save(formAppointment());
+            saved = true;
+            JOptionPane.showMessageDialog(
+                    this,
+                    savedAppointment.appointmentNumber() + " was saved successfully.",
+                    "Appointment saved",
+                    JOptionPane.INFORMATION_MESSAGE);
+            dispose();
+        } catch (DateTimeParseException exception) {
+            errorLabel.setText("Use YYYY-MM-DD for date and HH:mm for time.");
+        } catch (IllegalArgumentException | SQLException exception) {
+            errorLabel.setText(exception.getMessage());
+        } finally {
+            saveButton.setEnabled(true);
+        }
+    }
+
+    private Appointment formAppointment() {
+        PatientOption patient = (PatientOption) patientCombo.getSelectedItem();
+        DentistOption dentist = (DentistOption) dentistCombo.getSelectedItem();
+        TreatmentOption treatment = (TreatmentOption) treatmentCombo.getSelectedItem();
+        if (patient == null) throw new IllegalArgumentException("Select a patient.");
+        if (dentist == null) throw new IllegalArgumentException("Select a dentist.");
+        if (treatment == null) throw new IllegalArgumentException("Select a treatment.");
+        LocalDateTime start =
+                LocalDateTime.of(
+                        LocalDate.parse(dateField.getText().trim()),
+                        LocalTime.parse(timeField.getText().trim()));
+        LocalDateTime end = start.plusMinutes(treatment.estimatedMinutes());
+        return new Appointment(
+                existingAppointment == null ? 0 : existingAppointment.id(),
+                existingAppointment == null ? null : existingAppointment.appointmentNumber(),
+                patient.id(),
+                null,
+                patient.text(),
+                dentist.id(),
+                dentist.name(),
+                treatment.id(),
+                treatment.name(),
+                start,
+                end,
+                existingAppointment == null ? "SCHEDULED" : existingAppointment.status(),
+                reasonArea.getText());
+    }
+
+    private void addPair(
+            JPanel panel,
+            int row,
+            String leftText,
+            Component left,
+            String rightText,
+            Component right) {
+        addCell(panel, label(leftText), 0, row);
+        addCell(panel, label(rightText), 1, row);
+        addCell(panel, left, 0, row + 1);
+        addCell(panel, right, 1, row + 1);
+    }
+
+    private void addWide(JPanel panel, int row, String text, Component field) {
+        GridBagConstraints labelConstraints = constraints(0, row);
+        labelConstraints.gridwidth = 2;
+        panel.add(label(text), labelConstraints);
+        GridBagConstraints fieldConstraints = constraints(0, row + 1);
+        fieldConstraints.gridwidth = 2;
+        fieldConstraints.weightx = 1;
+        fieldConstraints.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(field, fieldConstraints);
+    }
+
+    private void addCell(JPanel panel, Component component, int column, int row) {
+        GridBagConstraints constraints = constraints(column, row);
+        constraints.weightx = 0.5;
+        constraints.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(component, constraints);
+    }
+
+    private GridBagConstraints constraints(int column, int row) {
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = column;
+        constraints.gridy = row;
+        constraints.anchor = GridBagConstraints.WEST;
+        constraints.insets = new Insets(5, column == 0 ? 0 : 9, 5, column == 0 ? 9 : 0);
+        return constraints;
+    }
+
+    private JLabel label(String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        label.setForeground(new Color(45, 59, 61));
+        return label;
+    }
+
+    private void selectPatient(long id) {
+        for (int i = 0; i < patientCombo.getItemCount(); i++)
+            if (patientCombo.getItemAt(i).id() == id) patientCombo.setSelectedIndex(i);
+    }
+
+    private void selectDentist(long id) {
+        for (int i = 0; i < dentistCombo.getItemCount(); i++)
+            if (dentistCombo.getItemAt(i).id() == id) dentistCombo.setSelectedIndex(i);
+    }
+
+    private void selectTreatment(Long id) {
+        if (id == null) return;
+        for (int i = 0; i < treatmentCombo.getItemCount(); i++)
+            if (treatmentCombo.getItemAt(i).id() == id) treatmentCombo.setSelectedIndex(i);
+    }
 }

@@ -8,7 +8,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import javax.swing.Icon;
 
-/** Code-native clinic logo icon; no generated or licensed external artwork. */
+/** Clinic logo icon used by the Swing interface. */
 public final class ClinicLogoIcon implements Icon {
     private final int size;
 

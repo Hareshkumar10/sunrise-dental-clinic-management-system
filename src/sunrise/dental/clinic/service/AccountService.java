@@ -1,42 +1,71 @@
 package sunrise.dental.clinic.service;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import org.mindrot.jbcrypt.BCrypt;
 
-/**
- * Shared account workflow used by the Swing prototype.
- * Replace this in-memory repository with the database layer when persistence is added.
- */
+import sunrise.dental.clinic.dao.AccountRequestDao;
+import sunrise.dental.clinic.dao.UserDao;
+import sunrise.dental.clinic.model.User;
+
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.logging.*;
+
 public final class AccountService {
-    public enum Status { PENDING, ACTIVE, REJECTED, DISABLED }
+    public enum Status {
+        PENDING,
+        ACTIVE,
+        REJECTED,
+        DISABLED,
+        LOCKED
+    }
 
     public static final class Account {
-        private final String id;
-        private final String fullName;
-        private final String username;
-        private final String email;
-        private final String password;
-        private String role;
-        private Status status;
+        private final String id, fullName, username, email, role;
+        private final Status status;
 
-        private Account(String id, String fullName, String username, String email,
-                String password, String role, Status status) {
+        private Account(
+                String id,
+                String fullName,
+                String username,
+                String email,
+                String role,
+                Status status) {
             this.id = id;
             this.fullName = fullName;
             this.username = username;
             this.email = email;
-            this.password = password;
             this.role = role;
             this.status = status;
         }
 
-        public String getId() { return id; }
-        public String getFullName() { return fullName; }
-        public String getUsername() { return username; }
-        public String getEmail() { return email; }
-        public String getRole() { return role; }
-        public Status getStatus() { return status; }
+        public String getId() {
+            return id;
+        }
+
+        public long getUserId() {
+            return id.startsWith("USR-") ? Long.parseLong(id.substring(4)) : 0;
+        }
+
+        public String getFullName() {
+            return fullName;
+        }
+
+        public String getUsername() {
+            return username;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public String getRole() {
+            return role;
+        }
+
+        public Status getStatus() {
+            return status;
+        }
     }
 
     public static final class LoginResult {
@@ -48,79 +77,277 @@ public final class AccountService {
             this.message = message;
         }
 
-        public boolean isSuccessful() { return account != null; }
-        public Account getAccount() { return account; }
-        public String getMessage() { return message; }
+        public boolean isSuccessful() {
+            return account != null;
+        }
+
+        public Account getAccount() {
+            return account;
+        }
+
+        public String getMessage() {
+            return message;
+        }
     }
 
+    private static final Logger LOGGER = Logger.getLogger(AccountService.class.getName());
     private static final AccountService INSTANCE = new AccountService();
-    private final List<Account> accounts = new ArrayList<>();
-    private int nextId = 2;
+    private final UserDao users = new UserDao();
+    private final AccountRequestDao requests = new AccountRequestDao();
 
     private AccountService() {
-        accounts.add(new Account("USR-001", "System Administrator", "admin",
-                "admin@sunrisedental.local", "Admin@123", "Administrator", Status.ACTIVE));
+        try {
+            users.ensureDefaultAdministrator(BCrypt.hashpw("Admin@123", BCrypt.gensalt(12)));
+        } catch (SQLException e) {
+            LOGGER.log(Level.WARNING, "Default administrator could not be verified", e);
+        }
     }
 
-    public static AccountService getInstance() { return INSTANCE; }
+    public static AccountService getInstance() {
+        return INSTANCE;
+    }
 
-    public synchronized String requestAccount(String fullName, String username, String email,
-            String password, String requestedRole) {
-        if (findByUsername(username) != null) {
-            return "That username is already registered.";
+    public synchronized String requestAccount(
+            String name, String username, String email, String password, String role) {
+        try {
+            if (requests.usernameOrEmailExists(username, email))
+                return "That username or email address is already registered.";
+            long requestId =
+                    requests.create(
+                            name,
+                            username,
+                            email,
+                            BCrypt.hashpw(password, BCrypt.gensalt(12)),
+                            roleCode(role));
+            AuditService.getInstance()
+                    .recordForUser(
+                            null,
+                            "ACCOUNT_REQUEST",
+                            "ACCOUNT_REQUEST",
+                            requestId,
+                            "Submitted account request for username " + username);
+            return null;
+        } catch (IllegalArgumentException e) {
+            return e.getMessage();
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Account request failed", e);
+            return "The account request could not be saved. Check the database connection.";
         }
-        String id = String.format("USR-%03d", nextId++);
-        accounts.add(new Account(id, fullName, username, email, password, requestedRole, Status.PENDING));
-        return null;
     }
 
     public synchronized LoginResult login(String username, String password) {
-        Account account = findByUsername(username);
-        if (account == null || !account.password.equals(password)) {
-            return new LoginResult(null, "Invalid username or password.");
+        try {
+            User user = users.findByUsername(username).orElse(null);
+            if (user == null) {
+                AuditService.getInstance()
+                        .recordForUser(
+                                null,
+                                "LOGIN_FAILED",
+                                "USER_ACCOUNT",
+                                username,
+                                "Login failed for an unknown username");
+                return invalid();
+            }
+            if (user.lockedUntil() != null && user.lockedUntil().isAfter(LocalDateTime.now())) {
+                auditLoginDenied(user, "Login denied because the account is temporarily locked");
+                return new LoginResult(
+                        null, "This account is temporarily locked. Try again later.");
+            }
+            if (user.lockedUntil() != null) {
+                users.unlockExpiredAccount(user.id());
+                user = users.findByUsername(username).orElseThrow();
+            }
+            if (!validHash(user.passwordHash()) || !BCrypt.checkpw(password, user.passwordHash())) {
+                users.recordFailedLogin(user);
+                auditLoginDenied(user, "Login failed because the password was incorrect");
+                return invalid();
+            }
+            if (!user.active() || !"ACTIVE".equals(user.accountStatus())) {
+                auditLoginDenied(user, "Login denied because the account is not active");
+                return new LoginResult(null, statusMessage(user.accountStatus()));
+            }
+            users.recordSuccessfulLogin(user.id());
+            AuditService.getInstance()
+                    .recordForUser(
+                            user.id(),
+                            "LOGIN_SUCCESS",
+                            "USER_ACCOUNT",
+                            user.id(),
+                            "Successful login for username " + user.username());
+            return new LoginResult(account(user, Status.ACTIVE), null);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Login failed", e);
+            return new LoginResult(null, "Login is unavailable. Check the database connection.");
         }
-        if (account.status == Status.PENDING) {
-            return new LoginResult(null, "Your account is awaiting administrator approval.");
-        }
-        if (account.status == Status.REJECTED) {
-            return new LoginResult(null, "Your account request was rejected. Contact the administrator.");
-        }
-        if (account.status != Status.ACTIVE) {
-            return new LoginResult(null, "This account is disabled. Contact the administrator.");
-        }
-        return new LoginResult(account, null);
     }
 
     public synchronized List<Account> getPendingAccounts() {
-        List<Account> result = new ArrayList<>();
-        for (Account account : accounts) if (account.status == Status.PENDING) result.add(account);
-        return Collections.unmodifiableList(result);
+        try {
+            List<Account> result = new ArrayList<>();
+            for (AccountRequestDao.AccountRequest r : requests.findPending())
+                result.add(
+                        new Account(
+                                id("REQ", r.id()),
+                                r.fullName(),
+                                r.username(),
+                                r.email(),
+                                displayRole(r.requestedRoleCode()),
+                                Status.PENDING));
+            return Collections.unmodifiableList(result);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Pending accounts could not be loaded", e);
+            return List.of();
+        }
     }
 
     public synchronized List<Account> getAccounts() {
-        return Collections.unmodifiableList(new ArrayList<>(accounts));
+        try {
+            List<Account> result = new ArrayList<>();
+            for (User user : users.findAll()) result.add(account(user, status(user)));
+            return Collections.unmodifiableList(result);
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Accounts could not be loaded", e);
+            return List.of();
+        }
     }
 
-    public synchronized void approve(String id, String approvedRole) {
-        Account account = findById(id);
-        if (account != null && account.status == Status.PENDING) {
-            account.role = approvedRole;
-            account.status = Status.ACTIVE;
+    public synchronized void approve(String id, String role) {
+        try {
+            requests.approve(number(id), roleCode(role), users);
+            AuditService.getInstance()
+                    .record(
+                            "APPROVE",
+                            "ACCOUNT_REQUEST",
+                            id,
+                            "Approved account request with role " + role);
+        } catch (SQLException | IllegalArgumentException e) {
+            LOGGER.log(Level.SEVERE, "Approval failed", e);
+            throw new IllegalStateException(
+                    "The account could not be approved: " + e.getMessage(), e);
         }
     }
 
     public synchronized void reject(String id) {
-        Account account = findById(id);
-        if (account != null && account.status == Status.PENDING) account.status = Status.REJECTED;
+        try {
+            requests.reject(number(id), users);
+            AuditService.getInstance()
+                    .record("REJECT", "ACCOUNT_REQUEST", id, "Rejected account request");
+        } catch (SQLException | IllegalArgumentException e) {
+            LOGGER.log(Level.SEVERE, "Rejection failed", e);
+            throw new IllegalStateException(
+                    "The account request could not be rejected: " + e.getMessage(), e);
+        }
     }
 
-    private Account findByUsername(String username) {
-        for (Account account : accounts) if (account.username.equalsIgnoreCase(username)) return account;
-        return null;
+    public synchronized void updateAccount(Account account, String fullName, String role) {
+        try {
+            if (fullName == null || fullName.isBlank())
+                throw new IllegalArgumentException("Staff name is required.");
+            users.updateAccount(account.getUserId(), fullName.trim(), roleCode(role));
+            AuditService.getInstance()
+                    .record(
+                            "UPDATE",
+                            "USER_ACCOUNT",
+                            account.getUserId(),
+                            "Updated account " + account.getUsername() + " with role " + role);
+        } catch (SQLException | IllegalArgumentException e) {
+            throw new IllegalStateException(e.getMessage(), e);
+        }
     }
 
-    private Account findById(String id) {
-        for (Account account : accounts) if (account.id.equals(id)) return account;
-        return null;
+    public synchronized void setAccountActive(Account account, boolean active) {
+        try {
+            users.setActive(account.getUserId(), active);
+            AuditService.getInstance()
+                    .record(
+                            "STATUS_CHANGE",
+                            "USER_ACCOUNT",
+                            account.getUserId(),
+                            (active ? "Activated account " : "Disabled account ")
+                                    + account.getUsername());
+        } catch (SQLException e) {
+            throw new IllegalStateException(e.getMessage(), e);
+        }
+    }
+
+    public synchronized void resetPassword(Account account, String temporaryPassword) {
+        try {
+            users.resetPassword(
+                    account.getUserId(), BCrypt.hashpw(temporaryPassword, BCrypt.gensalt(12)));
+            AuditService.getInstance()
+                    .record(
+                            "PASSWORD_RESET",
+                            "USER_ACCOUNT",
+                            account.getUserId(),
+                            "Reset password for account " + account.getUsername());
+        } catch (SQLException e) {
+            throw new IllegalStateException(e.getMessage(), e);
+        }
+    }
+
+    private LoginResult invalid() {
+        return new LoginResult(null, "Invalid username or password.");
+    }
+
+    private void auditLoginDenied(User user, String summary) {
+        AuditService.getInstance()
+                .recordForUser(
+                        user.id(),
+                        "LOGIN_FAILED",
+                        "USER_ACCOUNT",
+                        user.id(),
+                        summary + ": " + user.username());
+    }
+
+    private boolean validHash(String hash) {
+        return hash != null && hash.matches("^\\$2[ayb]\\$\\d{2}\\$.{53}$");
+    }
+
+    private Account account(User u, Status s) {
+        return new Account(
+                id("USR", u.id()), u.fullName(), u.username(), u.email(), u.roleName(), s);
+    }
+
+    private Status status(User u) {
+        if (!u.active()
+                || Set.of("DEACTIVATED", "SUSPENDED", "DELETED").contains(u.accountStatus()))
+            return Status.DISABLED;
+        if ("LOCKED".equals(u.accountStatus())) return Status.LOCKED;
+        return Status.ACTIVE;
+    }
+
+    private String statusMessage(String s) {
+        return switch (s) {
+            case "LOCKED" -> "This account is temporarily locked. Try again later.";
+            case "PENDING_VERIFICATION" -> "Your account is awaiting administrator approval.";
+            default -> "This account is disabled. Contact the administrator.";
+        };
+    }
+
+    private String roleCode(String role) {
+        if (role == null) throw new IllegalArgumentException("Select an account role.");
+        return switch (role.trim().toUpperCase(Locale.ROOT)) {
+            case "ADMIN", "ADMINISTRATOR" -> "ADMIN";
+            case "RECEPTIONIST" -> "RECEPTIONIST";
+            case "DENTIST" -> "DENTIST";
+            case "CASHIER" -> "CASHIER";
+            default -> throw new IllegalArgumentException("Unknown account role: " + role);
+        };
+    }
+
+    private String displayRole(String code) {
+        return "ADMIN".equals(code)
+                ? "Administrator"
+                : code.substring(0, 1) + code.substring(1).toLowerCase(Locale.ROOT);
+    }
+
+    private long number(String value) {
+        int dash = value.indexOf('-');
+        if (dash < 0) throw new IllegalArgumentException("Invalid account request number.");
+        return Long.parseLong(value.substring(dash + 1));
+    }
+
+    private String id(String prefix, long value) {
+        return String.format(Locale.ROOT, "%s-%03d", prefix, value);
     }
 }

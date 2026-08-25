@@ -1,16 +1,280 @@
 package sunrise.dental.clinic.ui.dialog;
-import java.awt.Color;
 
-/** Combined invoice creation and payment-entry design. */
-public class InvoicePaymentDialog extends javax.swing.JDialog {
- public InvoicePaymentDialog(java.awt.Frame parent,boolean modal){super(parent,modal);initComponents();setSize(new java.awt.Dimension(720,650));setLocationRelativeTo(parent);}
- // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
- private void initComponents(){headerPanel=new javax.swing.JPanel();titleLabel=new javax.swing.JLabel("Invoice & Payment");subtitleLabel=new javax.swing.JLabel("Review charges and record a secure payment");bodyPanel=new javax.swing.JPanel();appointmentLabel=label("Appointment");appointmentField=new javax.swing.JTextField("APT-1026 — Ishara Jayasinghe");treatmentLabel=label("Treatment charge (LKR)");treatmentField=new javax.swing.JTextField("30000.00");feeLabel=label("Consultation fee (LKR)");feeField=new javax.swing.JTextField("2500.00");discountLabel=label("Discount (LKR)");discountField=new javax.swing.JTextField("0.00");totalLabel=new javax.swing.JLabel("Total: LKR 32,500.00");amountLabel=label("Payment amount (LKR)");amountField=new javax.swing.JTextField("32500.00");methodLabel=label("Payment method");methodComboBox=new javax.swing.JComboBox<>(new String[]{"Cash","Card","Bank transfer"});referenceLabel=label("Reference / transaction ID");referenceField=new javax.swing.JTextField();balanceLabel=new javax.swing.JLabel("Balance after payment: LKR 0.00");cancelButton=new javax.swing.JButton("Cancel");saveInvoiceButton=new javax.swing.JButton("Save invoice");payButton=new javax.swing.JButton("Record payment");
- setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);setTitle("Invoice and Payment | Sunrise Dental Clinic");setMinimumSize(new java.awt.Dimension(670,590));setResizable(false);headerPanel.setBackground(new Color(16,63,70));titleLabel.setFont(new java.awt.Font("Segoe UI",1,24));titleLabel.setForeground(Color.WHITE);subtitleLabel.setForeground(new Color(214,230,228));javax.swing.GroupLayout h=new javax.swing.GroupLayout(headerPanel);headerPanel.setLayout(h);h.setHorizontalGroup(h.createSequentialGroup().addGap(26).addGroup(h.createParallelGroup().addComponent(titleLabel).addComponent(subtitleLabel)).addGap(0,0,Short.MAX_VALUE));h.setVerticalGroup(h.createSequentialGroup().addGap(20).addComponent(titleLabel).addGap(5).addComponent(subtitleLabel).addGap(20));
- bodyPanel.setBackground(Color.WHITE);appointmentField.setEditable(false);totalLabel.setFont(new java.awt.Font("Segoe UI",1,19));totalLabel.setForeground(new Color(16,63,70));balanceLabel.setFont(new java.awt.Font("Segoe UI",1,14));balanceLabel.setForeground(new Color(16,63,70));secondary(cancelButton);secondary(saveInvoiceButton);primary(payButton);cancelButton.addActionListener(e->dispose());javax.swing.GroupLayout b=new javax.swing.GroupLayout(bodyPanel);bodyPanel.setLayout(b);b.setHorizontalGroup(b.createSequentialGroup().addGap(28).addGroup(b.createParallelGroup().addComponent(appointmentLabel).addComponent(appointmentField).addGroup(b.createSequentialGroup().addGroup(b.createParallelGroup().addComponent(treatmentLabel).addComponent(treatmentField,0,285,Short.MAX_VALUE).addComponent(discountLabel).addComponent(discountField,0,285,Short.MAX_VALUE)).addGap(18).addGroup(b.createParallelGroup().addComponent(feeLabel).addComponent(feeField,0,285,Short.MAX_VALUE).addComponent(totalLabel))).addGroup(b.createSequentialGroup().addGroup(b.createParallelGroup().addComponent(amountLabel).addComponent(amountField,0,285,Short.MAX_VALUE).addComponent(referenceLabel).addComponent(referenceField,0,285,Short.MAX_VALUE)).addGap(18).addGroup(b.createParallelGroup().addComponent(methodLabel).addComponent(methodComboBox,0,285,Short.MAX_VALUE).addComponent(balanceLabel))).addGroup(javax.swing.GroupLayout.Alignment.TRAILING,b.createSequentialGroup().addGap(0,0,Short.MAX_VALUE).addComponent(cancelButton,90,90,90).addGap(10).addComponent(saveInvoiceButton,115,115,115).addGap(10).addComponent(payButton,130,130,130))).addGap(28));b.setVerticalGroup(b.createSequentialGroup().addGap(22).addComponent(appointmentLabel).addGap(6).addComponent(appointmentField,38,38,38).addGap(18).addGroup(b.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(treatmentLabel).addComponent(feeLabel)).addGap(6).addGroup(b.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(treatmentField,38,38,38).addComponent(feeField,38,38,38)).addGap(16).addGroup(b.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(discountLabel).addComponent(totalLabel)).addGap(6).addComponent(discountField,38,38,38).addGap(22).addGroup(b.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(amountLabel).addComponent(methodLabel)).addGap(6).addGroup(b.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(amountField,38,38,38).addComponent(methodComboBox,38,38,38)).addGap(16).addGroup(b.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(referenceLabel).addComponent(balanceLabel)).addGap(6).addComponent(referenceField,38,38,38).addGap(24).addGroup(b.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE).addComponent(cancelButton,38,38,38).addComponent(saveInvoiceButton,38,38,38).addComponent(payButton,38,38,38)).addGap(22));javax.swing.GroupLayout l=new javax.swing.GroupLayout(getContentPane());getContentPane().setLayout(l);l.setHorizontalGroup(l.createParallelGroup().addComponent(headerPanel).addComponent(bodyPanel));l.setVerticalGroup(l.createSequentialGroup().addComponent(headerPanel).addComponent(bodyPanel));pack();}
- // </editor-fold>//GEN-END:initComponents
- private javax.swing.JLabel label(String t){javax.swing.JLabel l=new javax.swing.JLabel(t);l.setFont(new java.awt.Font("Segoe UI",1,13));l.setForeground(new Color(45,59,61));return l;}private void primary(javax.swing.JButton b){b.setBackground(new Color(239,124,69));b.setForeground(Color.WHITE);b.setBorderPainted(false);}private void secondary(javax.swing.JButton b){b.setBackground(Color.WHITE);b.setForeground(new Color(16,63,70));}
- // Variables declaration - do not modify//GEN-BEGIN:variables
- private javax.swing.JTextField amountField,appointmentField,discountField,feeField,referenceField,treatmentField;private javax.swing.JComboBox<String> methodComboBox;private javax.swing.JButton cancelButton,payButton,saveInvoiceButton;private javax.swing.JLabel amountLabel,appointmentLabel,balanceLabel,discountLabel,feeLabel,methodLabel,referenceLabel,subtitleLabel,titleLabel,totalLabel,treatmentLabel;private javax.swing.JPanel bodyPanel,headerPanel;
- // End of variables declaration//GEN-END:variables
+import sunrise.dental.clinic.dao.BillingDao.BillableAppointment;
+import sunrise.dental.clinic.model.Bill;
+import sunrise.dental.clinic.service.BillingService;
+
+import java.awt.*;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.List;
+
+import javax.swing.*;
+
+/** Creates an invoice or records a payment against an existing invoice. */
+public final class InvoicePaymentDialog extends JDialog {
+
+    private final BillingService service = new BillingService();
+    private final Bill bill;
+    private final JComboBox<BillableAppointment> appointmentCombo = new JComboBox<>();
+    private final JTextField treatmentField = new JTextField();
+    private final JTextField consultationField = new JTextField();
+    private final JTextField discountField = new JTextField("0.00");
+    private final JTextField amountField = new JTextField();
+    private final JComboBox<String> methodCombo =
+            new JComboBox<>(new String[] {"Cash", "Card", "Bank transfer", "Other"});
+    private final JTextField referenceField = new JTextField();
+    private final JLabel totalLabel = new JLabel();
+    private final JLabel errorLabel = new JLabel(" ");
+    private boolean changed;
+
+    public InvoicePaymentDialog(Frame parent, boolean modal) {
+        this(parent, modal, null);
+    }
+
+    public InvoicePaymentDialog(Frame parent, boolean modal, Bill bill) {
+        super(parent, modal);
+        this.bill = bill;
+        build();
+        load();
+    }
+
+    public boolean isChanged() {
+        return changed;
+    }
+
+    private void build() {
+        boolean payment = bill != null;
+        setTitle((payment ? "Record payment" : "Create invoice") + " | Sunrise Dental Clinic");
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        setSize(700, payment ? 560 : 590);
+        setMinimumSize(getSize());
+        setLayout(new BorderLayout());
+        JPanel header = new JPanel();
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        header.setBackground(new Color(16, 63, 70));
+        header.setBorder(BorderFactory.createEmptyBorder(18, 25, 18, 25));
+        JLabel title = new JLabel(payment ? "Record payment" : "Create invoice");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        title.setForeground(Color.WHITE);
+        title.setAlignmentX(LEFT_ALIGNMENT);
+        JLabel subtitle =
+                new JLabel(
+                        payment
+                                ? "Apply a secure payment to the selected invoice"
+                                : "Review appointment charges before issuing the invoice");
+        subtitle.setForeground(new Color(214, 230, 228));
+        subtitle.setAlignmentX(LEFT_ALIGNMENT);
+        header.add(title);
+        header.add(Box.createVerticalStrut(5));
+        header.add(subtitle);
+        add(header, BorderLayout.NORTH);
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setBackground(Color.WHITE);
+        form.setBorder(BorderFactory.createEmptyBorder(20, 28, 15, 28));
+        if (payment) buildPaymentForm(form);
+        else buildInvoiceForm(form);
+        add(form, BorderLayout.CENTER);
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 12));
+        footer.setBackground(Color.WHITE);
+        errorLabel.setForeground(new Color(178, 50, 50));
+        footer.add(errorLabel);
+        JButton cancel = new JButton("Cancel");
+        cancel.setPreferredSize(new Dimension(100, 38));
+        cancel.addActionListener(e -> dispose());
+        footer.add(cancel);
+        JButton save = new JButton(payment ? "Record payment" : "Save invoice");
+        save.setPreferredSize(new Dimension(145, 38));
+        save.setBackground(new Color(239, 124, 69));
+        save.setForeground(Color.WHITE);
+        save.setBorderPainted(false);
+        save.addActionListener(
+                e -> {
+                    if (payment) recordPayment();
+                    else createInvoice();
+                });
+        footer.add(save);
+        add(footer, BorderLayout.SOUTH);
+        getRootPane().setDefaultButton(save);
+        setLocationRelativeTo(getOwner());
+    }
+
+    private void buildInvoiceForm(JPanel p) {
+        addWide(p, 0, "Appointment *", appointmentCombo);
+        addPair(
+                p,
+                2,
+                "Treatment charge (LKR)",
+                treatmentField,
+                "Consultation fee (LKR)",
+                consultationField);
+        addWide(p, 4, "Discount (LKR)", discountField);
+        totalLabel.setFont(new Font("Segoe UI", Font.BOLD, 19));
+        totalLabel.setForeground(new Color(16, 63, 70));
+        GridBagConstraints g = gc(0, 6);
+        g.gridwidth = 2;
+        p.add(totalLabel, g);
+        appointmentCombo.addActionListener(e -> populateCharges());
+        for (JTextField f : new JTextField[] {treatmentField, consultationField, discountField})
+            f.getDocument().addDocumentListener(new SimpleDocumentListener(this::updateTotal));
+    }
+
+    private void buildPaymentForm(JPanel p) {
+        JTextField invoice = new JTextField(bill.billNumber() + " — " + bill.patientName());
+        invoice.setEditable(false);
+        addWide(p, 0, "Invoice", invoice);
+        JTextField balance = new JTextField("LKR " + bill.balance().toPlainString());
+        balance.setEditable(false);
+        addWide(p, 2, "Outstanding balance", balance);
+        addPair(p, 4, "Payment amount (LKR) *", amountField, "Payment method *", methodCombo);
+        addWide(p, 6, "Reference / transaction ID", referenceField);
+        amountField.setText(bill.balance().toPlainString());
+    }
+
+    private void load() {
+        if (bill != null) return;
+        try {
+            List<BillableAppointment> options = service.getUnbilledAppointments();
+            for (BillableAppointment option : options) appointmentCombo.addItem(option);
+            if (options.isEmpty()) errorLabel.setText("No unbilled appointments are available.");
+            else populateCharges();
+        } catch (SQLException e) {
+            errorLabel.setText("Invoice options could not be loaded.");
+        }
+    }
+
+    private void populateCharges() {
+        BillableAppointment a = (BillableAppointment) appointmentCombo.getSelectedItem();
+        if (a == null) return;
+        treatmentField.setText(a.standardFee().toPlainString());
+        consultationField.setText(a.consultationFee().toPlainString());
+        updateTotal();
+    }
+
+    private void updateTotal() {
+        try {
+            BigDecimal total =
+                    decimal(treatmentField)
+                            .add(decimal(consultationField))
+                            .subtract(decimal(discountField));
+            totalLabel.setText("Total: LKR " + total.toPlainString());
+        } catch (NumberFormatException e) {
+            totalLabel.setText("Total: check the entered amounts");
+        }
+    }
+
+    private void createInvoice() {
+        try {
+            Bill created =
+                    service.createInvoice(
+                            (BillableAppointment) appointmentCombo.getSelectedItem(),
+                            decimal(treatmentField),
+                            decimal(consultationField),
+                            decimal(discountField));
+            changed = true;
+            JOptionPane.showMessageDialog(
+                    this,
+                    created.billNumber() + " was created.",
+                    "Invoice created",
+                    JOptionPane.INFORMATION_MESSAGE);
+            dispose();
+        } catch (NumberFormatException e) {
+            errorLabel.setText("Enter valid monetary amounts.");
+        } catch (SQLException | IllegalArgumentException | IllegalStateException e) {
+            errorLabel.setText(e.getMessage());
+        }
+    }
+
+    private void recordPayment() {
+        try {
+            String receipt =
+                    service.recordPayment(
+                            bill,
+                            decimal(amountField),
+                            methodCombo.getSelectedItem().toString(),
+                            referenceField.getText());
+            changed = true;
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Receipt " + receipt + " was recorded.",
+                    "Payment recorded",
+                    JOptionPane.INFORMATION_MESSAGE);
+            dispose();
+        } catch (NumberFormatException e) {
+            errorLabel.setText("Enter a valid payment amount.");
+        } catch (SQLException | IllegalArgumentException | IllegalStateException e) {
+            errorLabel.setText(e.getMessage());
+        }
+    }
+
+    private BigDecimal decimal(JTextField f) {
+        return new BigDecimal(f.getText().trim());
+    }
+
+    private void addPair(JPanel p, int row, String l, Component lf, String r, Component rf) {
+        addCell(p, label(l), 0, row);
+        addCell(p, label(r), 1, row);
+        addCell(p, lf, 0, row + 1);
+        addCell(p, rf, 1, row + 1);
+    }
+
+    private void addWide(JPanel p, int row, String text, Component field) {
+        GridBagConstraints l = gc(0, row);
+        l.gridwidth = 2;
+        p.add(label(text), l);
+        GridBagConstraints f = gc(0, row + 1);
+        f.gridwidth = 2;
+        f.weightx = 1;
+        f.fill = GridBagConstraints.HORIZONTAL;
+        p.add(field, f);
+    }
+
+    private void addCell(JPanel p, Component c, int x, int y) {
+        GridBagConstraints g = gc(x, y);
+        g.weightx = .5;
+        g.fill = GridBagConstraints.HORIZONTAL;
+        p.add(c, g);
+    }
+
+    private GridBagConstraints gc(int x, int y) {
+        GridBagConstraints g = new GridBagConstraints();
+        g.gridx = x;
+        g.gridy = y;
+        g.insets = new Insets(5, x == 0 ? 0 : 9, 5, x == 0 ? 9 : 0);
+        g.anchor = GridBagConstraints.WEST;
+        return g;
+    }
+
+    private JLabel label(String t) {
+        JLabel l = new JLabel(t);
+        l.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        l.setForeground(new Color(45, 59, 61));
+        return l;
+    }
+
+    @FunctionalInterface
+    private interface ChangeAction {
+        void run();
+    }
+
+    private static final class SimpleDocumentListener
+            implements javax.swing.event.DocumentListener {
+        private final ChangeAction action;
+
+        SimpleDocumentListener(ChangeAction a) {
+            action = a;
+        }
+
+        public void insertUpdate(javax.swing.event.DocumentEvent e) {
+            action.run();
+        }
+
+        public void removeUpdate(javax.swing.event.DocumentEvent e) {
+            action.run();
+        }
+
+        public void changedUpdate(javax.swing.event.DocumentEvent e) {
+            action.run();
+        }
+    }
 }
