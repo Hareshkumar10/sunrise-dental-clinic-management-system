@@ -29,34 +29,35 @@ import javax.swing.table.DefaultTableModel;
 /** Administrator screen for adding and updating treatment records. */
 public final class TreatmentManagementPanel extends JPanel {
     private final TreatmentService treatmentService = new TreatmentService();
-    private final JTextField searchField = new JTextField(16);
-    private final JTextField codeField = new JTextField();
-    private final JTextField nameField = new JTextField();
-    private final JTextArea descriptionArea = new JTextArea(4, 20);
-    private final JTextField feeField = new JTextField("0.00");
-    private final JTextField durationField = new JTextField("30");
-    private final JLabel modeLabel = new JLabel("Adding a new treatment");
-    private final JLabel countLabel = new JLabel("0 records");
-    private final JButton addButton = new JButton("Add treatment");
-    private final JButton updateButton = new JButton("Update");
-    private final JButton clearButton = new JButton("Clear");
-    private final JButton statusButton = new JButton("Deactivate");
-    private final DefaultTableModel tableModel = new DefaultTableModel(
-            new String[] {"Code", "Treatment", "Fee", "Minutes", "Status"}, 0) {
-        @Override public boolean isCellEditable(int row, int column) { return false; }
-    };
-    private final JTable treatmentTable = new JTable(tableModel);
+    private DefaultTableModel tableModel;
     private List<Treatment> treatments = new ArrayList<>();
     private Treatment selectedTreatment;
 
     public TreatmentManagementPanel() {
-        setLayout(new BorderLayout(0, 12));
-        setBackground(new Color(242, 246, 245));
-        setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
-        add(createHeader(), BorderLayout.NORTH);
-        add(createContent(), BorderLayout.CENTER);
+        initComponents();
+        configurePanel();
         configureActions();
         loadTreatments();
+    }
+
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        searchField=new JTextField(16); codeField=new JTextField(); nameField=new JTextField();
+        descriptionArea=new JTextArea(4,20); feeField=new JTextField("0.00"); durationField=new JTextField("30");
+        modeLabel=new JLabel("Adding a new treatment"); countLabel=new JLabel("0 records");
+        addButton=new JButton("Add treatment"); updateButton=new JButton("Update"); clearButton=new JButton("Clear");
+        statusButton=new JButton("Deactivate"); searchButton=new JButton("Search");
+        tableModel=new DefaultTableModel(new String[]{"Code","Treatment","Fee","Minutes","Status"},0){
+            @Override public boolean isCellEditable(int row,int column){return false;}};
+        treatmentTable=new JTable(tableModel); tableScrollPane=new JScrollPane(treatmentTable);
+        descriptionScrollPane=new JScrollPane(descriptionArea);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void configurePanel() {
+        setLayout(new BorderLayout(0,12)); setBackground(new Color(242,246,245));
+        setBorder(BorderFactory.createEmptyBorder(18,22,18,22));
+        add(createHeader(),BorderLayout.NORTH); add(createContent(),BorderLayout.CENTER);
     }
 
     private JPanel createHeader() {
@@ -74,7 +75,6 @@ public final class TreatmentManagementPanel extends JPanel {
         search.setOpaque(false);
         search.add(new JLabel("Search"));
         search.add(searchField);
-        JButton searchButton = new JButton("Search");
         searchButton.addActionListener(event -> loadTreatments());
         search.add(searchButton);
         panel.add(text, BorderLayout.WEST);
@@ -95,7 +95,7 @@ public final class TreatmentManagementPanel extends JPanel {
                 BorderFactory.createLineBorder(new Color(218, 226, 225)),
                 BorderFactory.createEmptyBorder(12, 12, 12, 12)));
         records.add(countLabel, BorderLayout.NORTH);
-        records.add(new JScrollPane(treatmentTable), BorderLayout.CENTER);
+        records.add(tableScrollPane, BorderLayout.CENTER);
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         actions.setBackground(Color.WHITE);
         statusButton.setEnabled(false);
@@ -120,7 +120,7 @@ public final class TreatmentManagementPanel extends JPanel {
         addField(form, new JLabel("Description"), 5);
         descriptionArea.setLineWrap(true);
         descriptionArea.setWrapStyleWord(true);
-        addField(form, new JScrollPane(descriptionArea), 6);
+        addField(form, descriptionScrollPane, 6);
         addField(form, new JLabel("Standard fee (LKR) *"), 7);
         addField(form, feeField, 8);
         addField(form, new JLabel("Estimated minutes *"), 9);
@@ -251,4 +251,13 @@ public final class TreatmentManagementPanel extends JPanel {
     private void showError(String message) {
         JOptionPane.showMessageDialog(this, message, "Treatment operation failed", JOptionPane.ERROR_MESSAGE);
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private JButton addButton, clearButton, searchButton, statusButton, updateButton;
+    private JLabel countLabel, modeLabel;
+    private JScrollPane descriptionScrollPane, tableScrollPane;
+    private JTable treatmentTable;
+    private JTextArea descriptionArea;
+    private JTextField codeField, durationField, feeField, nameField, searchField;
+    // End of variables declaration//GEN-END:variables
 }
