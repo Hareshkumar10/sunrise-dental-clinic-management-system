@@ -19,7 +19,7 @@ The application follows a layered, distributed architecture with a Swing client 
 
 - Apache NetBeans IDE 25
 - Java 21 language level
-- Apache Maven
+- Apache Ant
 - MySQL Server and MySQL Workbench
 - Git and GitHub
 
