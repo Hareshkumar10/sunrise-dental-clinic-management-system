@@ -60,6 +60,29 @@ public final class PatientDao {
         }
     }
 
+    public List<Patient> findArchived(String searchText) throws SQLException {
+        String term = searchText == null ? "" : searchText.trim();
+        String sql = SELECT_COLUMNS + """
+                WHERE p.active = FALSE
+                  AND (? = '' OR p.patient_number LIKE ?
+                       OR CONCAT(p.first_name, ' ', p.last_name) LIKE ?)
+                GROUP BY p.patient_id
+                ORDER BY p.patient_id DESC
+                """;
+        try (Connection connection = DatabaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            String pattern = "%" + term + "%";
+            statement.setString(1, term);
+            statement.setString(2, pattern);
+            statement.setString(3, pattern);
+            try (ResultSet result = statement.executeQuery()) {
+                List<Patient> patients = new ArrayList<>();
+                while (result.next()) patients.add(map(result));
+                return patients;
+            }
+        }
+    }
+
     public Optional<Patient> findById(long patientId) throws SQLException {
         String sql = SELECT_COLUMNS + " WHERE p.patient_id = ? GROUP BY p.patient_id";
         try (Connection connection = DatabaseConnection.getConnection();
@@ -146,6 +169,15 @@ public final class PatientDao {
 
     public boolean archive(long patientId) throws SQLException {
         String sql = "UPDATE patients SET active = FALSE WHERE patient_id = ? AND active = TRUE";
+        try (Connection connection = DatabaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, patientId);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    public boolean restore(long patientId) throws SQLException {
+        String sql = "UPDATE patients SET active = TRUE WHERE patient_id = ? AND active = FALSE";
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setLong(1, patientId);

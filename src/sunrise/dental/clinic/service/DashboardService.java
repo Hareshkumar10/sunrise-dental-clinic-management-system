@@ -16,21 +16,67 @@ import java.util.List;
 /** Loads the dashboard summary and daily appointment schedule from MySQL. */
 public final class DashboardService {
 
-    public record Summary(
-            long appointmentCount,
-            long patientCount,
-            long pendingPaymentCount,
-            BigDecimal revenue) {}
+    public static class Summary {
+        private final long appointmentCount;
+        private final long patientCount;
+        private final long pendingPaymentCount;
+        private final BigDecimal revenue;
 
-    public record ScheduleRow(
-            LocalDateTime scheduledStart,
-            String appointmentNumber,
-            String patientName,
-            String dentistName,
-            String treatmentName,
-            String status) {}
+        public Summary(long appointmentCount, long patientCount, long pendingPaymentCount,
+                BigDecimal revenue) {
+            this.appointmentCount = appointmentCount;
+            this.patientCount = patientCount;
+            this.pendingPaymentCount = pendingPaymentCount;
+            this.revenue = revenue;
+        }
 
-    public record DashboardData(LocalDate date, Summary summary, List<ScheduleRow> schedule) {}
+        public long appointmentCount() { return appointmentCount; }
+        public long patientCount() { return patientCount; }
+        public long pendingPaymentCount() { return pendingPaymentCount; }
+        public BigDecimal revenue() { return revenue; }
+    }
+
+    public static class ScheduleRow {
+        private final LocalDateTime scheduledStart;
+        private final String appointmentNumber;
+        private final String patientName;
+        private final String dentistName;
+        private final String treatmentName;
+        private final String status;
+
+        public ScheduleRow(LocalDateTime scheduledStart, String appointmentNumber,
+                String patientName, String dentistName, String treatmentName, String status) {
+            this.scheduledStart = scheduledStart;
+            this.appointmentNumber = appointmentNumber;
+            this.patientName = patientName;
+            this.dentistName = dentistName;
+            this.treatmentName = treatmentName;
+            this.status = status;
+        }
+
+        public LocalDateTime scheduledStart() { return scheduledStart; }
+        public String appointmentNumber() { return appointmentNumber; }
+        public String patientName() { return patientName; }
+        public String dentistName() { return dentistName; }
+        public String treatmentName() { return treatmentName; }
+        public String status() { return status; }
+    }
+
+    public static class DashboardData {
+        private final LocalDate date;
+        private final Summary summary;
+        private final List<ScheduleRow> schedule;
+
+        public DashboardData(LocalDate date, Summary summary, List<ScheduleRow> schedule) {
+            this.date = date;
+            this.summary = summary;
+            this.schedule = schedule;
+        }
+
+        public LocalDate date() { return date; }
+        public Summary summary() { return summary; }
+        public List<ScheduleRow> schedule() { return schedule; }
+    }
 
     public DashboardData load(LocalDate date) throws SQLException {
         if (date == null) {

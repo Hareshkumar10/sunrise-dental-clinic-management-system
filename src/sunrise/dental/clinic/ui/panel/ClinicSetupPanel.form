@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.5" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
+  <Properties>
+    <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[840, 620]"/></Property>
+  </Properties>
+  <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/><AuxValue name="FormSettings_generateFQN" type="java.lang.Boolean" value="true"/><AuxValue name="FormSettings_variablesLocal" type="java.lang.Boolean" value="false"/><AuxValue name="FormSettings_variablesModifier" type="java.lang.Integer" value="2"/></AuxValues>
+  <Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0"><Component id="setupTabs" max="32767" attributes="0"/></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0"><Component id="setupTabs" max="32767" attributes="0"/></Group></DimensionLayout></Layout>
+  <SubComponents>
+    <Container class="javax.swing.JTabbedPane" name="setupTabs">
+      <SubComponents>
+        <Component class="sunrise.dental.clinic.ui.panel.DentistManagementPanel" name="dentistPanel">
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupport" value="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupport$TabConstraints"><TabConstraints tabName="Dentists"><Property name="tabTitle" type="java.lang.String" value="Dentists"/></TabConstraints></Constraint></Constraints>
+        </Component>
+        <Component class="sunrise.dental.clinic.ui.panel.TreatmentManagementPanel" name="treatmentPanel">
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupport" value="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupport$TabConstraints"><TabConstraints tabName="Treatments"><Property name="tabTitle" type="java.lang.String" value="Treatments"/></TabConstraints></Constraint></Constraints>
+        </Component>
+      </SubComponents>
+    </Container>
+  </SubComponents>
+</Form>

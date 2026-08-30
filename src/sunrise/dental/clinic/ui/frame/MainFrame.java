@@ -1,4 +1,4 @@
-package sunrise.dental.clinic.ui;
+package sunrise.dental.clinic.ui.frame;
 
 import sunrise.dental.clinic.service.DashboardService;
 import sunrise.dental.clinic.service.DashboardService.DashboardData;
@@ -7,8 +7,10 @@ import sunrise.dental.clinic.ui.panel.AppointmentsPanel;
 import sunrise.dental.clinic.ui.panel.AuditHistoryPanel;
 import sunrise.dental.clinic.ui.panel.BillingPanel;
 import sunrise.dental.clinic.ui.panel.ClinicalRecordPanel;
+import sunrise.dental.clinic.ui.panel.ClinicSetupPanel;
 import sunrise.dental.clinic.ui.panel.HelpPanel;
 import sunrise.dental.clinic.ui.panel.PatientsPanel;
+import sunrise.dental.clinic.ui.panel.ProfilePanel;
 import sunrise.dental.clinic.ui.panel.ReportsPanel;
 import sunrise.dental.clinic.ui.panel.UserManagementPanel;
 
@@ -796,15 +798,31 @@ public class MainFrame extends javax.swing.JFrame {
         contentPanel.removeAll();
         contentPanel.setLayout(new CardLayout());
         contentPanel.add(dashboardPanel, "dashboard");
-        contentPanel.add(new PatientsPanel(), "patients");
-        contentPanel.add(new AppointmentsPanel(), "appointments");
-        contentPanel.add(new ClinicalRecordPanel(), "clinical");
-        contentPanel.add(new BillingPanel(), "billing");
-        contentPanel.add(new ReportsPanel(), "reports");
-        contentPanel.add(new UserManagementPanel(), "users");
-        auditHistoryPanel = new AuditHistoryPanel();
-        contentPanel.add(auditHistoryPanel, "audit");
+        String role = sunrise.dental.clinic.service.SessionContext.getRole();
+        boolean administrator = "Administrator".equalsIgnoreCase(role);
+        boolean receptionist = "Receptionist".equalsIgnoreCase(role);
+        boolean dentist = "Dentist".equalsIgnoreCase(role);
+        boolean cashier = "Cashier".equalsIgnoreCase(role);
+
+        if (administrator || receptionist || dentist) {
+            contentPanel.add(new PatientsPanel(), "patients");
+            contentPanel.add(new AppointmentsPanel(), "appointments");
+        }
+        if (administrator || dentist) {
+            contentPanel.add(new ClinicalRecordPanel(), "clinical");
+        }
+        if (administrator || receptionist || cashier) {
+            contentPanel.add(new BillingPanel(), "billing");
+        }
+        if (administrator) {
+            contentPanel.add(new ReportsPanel(), "reports");
+            contentPanel.add(new UserManagementPanel(), "users");
+            contentPanel.add(new ClinicSetupPanel(), "setup");
+            auditHistoryPanel = new AuditHistoryPanel();
+            contentPanel.add(auditHistoryPanel, "audit");
+        }
         contentPanel.add(new HelpPanel(), "help");
+        contentPanel.add(new ProfilePanel(), "profile");
 
         dashboardButton.addActionListener(
                 evt -> {
@@ -819,10 +837,22 @@ public class MainFrame extends javax.swing.JFrame {
         usersButton.addActionListener(evt -> showPage("users"));
         auditButton.addActionListener(
                 evt -> {
+                    if (auditHistoryPanel == null) {
+                        return;
+                    }
                     showPage("audit");
                     auditHistoryPanel.refresh();
                 });
         helpButton.addActionListener(evt -> showPage("help"));
+        userLabel.setToolTipText("Click to open My Profile");
+        userLabel.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        userLabel.addMouseListener(
+                new java.awt.event.MouseAdapter() {
+                    @Override
+                    public void mouseClicked(java.awt.event.MouseEvent event) {
+                        showPage("profile");
+                    }
+                });
         backButton.addActionListener(evt -> showPage("dashboard"));
         exitButton.addActionListener(evt -> exitApplication());
         newAppointmentButton.addActionListener(evt -> openDashboardAppointmentDialog());
@@ -859,6 +889,19 @@ public class MainFrame extends javax.swing.JFrame {
     public void showDashboard() {
         showPage("dashboard");
         refreshDashboard();
+    }
+
+    public void showClinicSetup() {
+        if (!"Administrator".equalsIgnoreCase(
+                sunrise.dental.clinic.service.SessionContext.getRole())) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Only an administrator can open clinic setup.",
+                    "Access denied",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        showPage("setup");
     }
 
     private void openDashboardAppointmentDialog() {

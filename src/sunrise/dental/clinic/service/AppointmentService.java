@@ -44,11 +44,22 @@ public final class AppointmentService {
         if (!cleanStatus.isEmpty() && !FILTER_STATUSES.contains(cleanStatus)) {
             throw new IllegalArgumentException("Unknown appointment status.");
         }
+        if ("Dentist".equalsIgnoreCase(SessionContext.getRole())) {
+            dentistId = appointmentDao.findDentistIdByUser(SessionContext.requireUserId());
+            if (dentistId < 0) return List.of();
+        }
         return appointmentDao.findBySchedule(date, dentistId, cleanStatus);
     }
 
     public List<DentistOption> getDentists() throws SQLException {
         return appointmentDao.findActiveDentists();
+    }
+
+    public List<Appointment> findPatientHistory(long patientId) throws SQLException {
+        if (patientId <= 0) {
+            throw new IllegalArgumentException("Select a patient first.");
+        }
+        return appointmentDao.findByPatientId(patientId);
     }
 
     public List<TreatmentOption> getTreatments() throws SQLException {
@@ -63,6 +74,7 @@ public final class AppointmentService {
     }
 
     public Appointment save(Appointment appointment) throws SQLException {
+        AccessControl.requireRole("Administrator", "Receptionist");
         return saveForUser(appointment, SessionContext.requireUserId());
     }
 
@@ -93,6 +105,7 @@ public final class AppointmentService {
     }
 
     public void checkIn(Appointment appointment) throws SQLException {
+        AccessControl.requireRole("Administrator", "Receptionist");
         if (appointment == null) throw new IllegalArgumentException("Select an appointment first.");
         if (!Set.of("SCHEDULED", "CONFIRMED").contains(appointment.status())) {
             throw new IllegalArgumentException(
@@ -109,6 +122,7 @@ public final class AppointmentService {
     }
 
     public void cancel(Appointment appointment, String reason) throws SQLException {
+        AccessControl.requireRole("Administrator", "Receptionist");
         if (appointment == null) throw new IllegalArgumentException("Select an appointment first.");
         if (Set.of("COMPLETED", "CANCELLED").contains(appointment.status())) {
             throw new IllegalArgumentException("This appointment can no longer be cancelled.");
@@ -124,6 +138,20 @@ public final class AppointmentService {
                         "APPOINTMENT",
                         appointment.appointmentNumber(),
                         "Cancelled appointment: " + reason.trim());
+    }
+
+    public void changeVisitStatus(Appointment appointment, String status) throws SQLException {
+        AccessControl.requireRole("Administrator", "Receptionist", "Dentist");
+        if (appointment == null) throw new IllegalArgumentException("Select an appointment first.");
+        if (!"COMPLETED".equals(status) && !"NO_SHOW".equals(status))
+            throw new IllegalArgumentException("Select a valid appointment status.");
+        if (!Set.of("SCHEDULED", "CONFIRMED", "CHECKED_IN").contains(appointment.status()))
+            throw new IllegalArgumentException("This appointment status can no longer be changed.");
+        appointmentDao.changeStatus(
+                appointment.id(), status, null, SessionContext.requireUserId());
+        AuditService.getInstance().record(
+                "STATUS_CHANGE", "APPOINTMENT", appointment.appointmentNumber(),
+                "Changed appointment status to " + status);
     }
 
     private void validate(Appointment appointment) {

@@ -49,6 +49,7 @@ public final class AuditService {
     }
 
     public List<AuditLog> getRecent(int limit) throws SQLException {
+        AccessControl.requireRole("Administrator");
         if (limit < 1 || limit > 500) {
             throw new IllegalArgumentException("Audit limit must be between 1 and 500.");
         }
@@ -63,6 +64,7 @@ public final class AuditService {
             String entityType,
             int limit)
             throws SQLException {
+        AccessControl.requireRole("Administrator");
         if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
             throw new IllegalArgumentException("From date cannot be after the To date.");
         }

@@ -4,6 +4,8 @@ package sunrise.dental.clinic.service;
 public final class SessionContext {
 
     private static long userId;
+    private static String username;
+    private static String email;
     private static String fullName;
     private static String role;
 
@@ -14,6 +16,8 @@ public final class SessionContext {
             throw new IllegalArgumentException("An authenticated account is required.");
         }
         userId = account.getUserId();
+        username = account.getUsername();
+        email = account.getEmail();
         fullName = account.getFullName();
         role = account.getRole();
     }
@@ -33,12 +37,18 @@ public final class SessionContext {
         return fullName;
     }
 
+    public static synchronized String getUsername() { return username; }
+
+    public static synchronized String getEmail() { return email; }
+
     public static synchronized String getRole() {
         return role;
     }
 
     public static synchronized void clear() {
         userId = 0;
+        username = null;
+        email = null;
         fullName = null;
         role = null;
     }

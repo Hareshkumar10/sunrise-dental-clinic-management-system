@@ -3,11 +3,11 @@ package sunrise.dental.clinic.ui.panel;
 import sunrise.dental.clinic.dao.ClinicalRecordDao.ClinicalAppointment;
 import sunrise.dental.clinic.model.ClinicalRecord;
 import sunrise.dental.clinic.service.ClinicalRecordService;
+import sunrise.dental.clinic.ui.components.DatePickerField;
 
 import java.awt.*;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,7 +23,7 @@ public final class ClinicalRecordPanel extends JPanel {
     private final JTextArea findingsArea = area();
     private final JTextArea treatmentArea = area();
     private final JTextArea prescriptionArea = area();
-    private final JTextField followUpDateField = new JTextField();
+    private final DatePickerField followUpDateField = new DatePickerField();
     private final JTextField followUpAdviceField = new JTextField();
     private final JButton saveButton = new JButton("Save draft");
     private final JButton completeButton = new JButton("Complete visit");
@@ -111,7 +111,7 @@ public final class ClinicalRecordPanel extends JPanel {
                 "Follow-up advice",
                 followUpAdviceField,
                 70);
-        addCell(panel, label("Follow-up date (YYYY-MM-DD)"), 0, 4, 1);
+        addCell(panel, label("Follow-up date"), 0, 4, 1);
         GridBagConstraints date = constraints(0, 5);
         date.weightx = 1;
         date.fill = GridBagConstraints.HORIZONTAL;
@@ -123,6 +123,10 @@ public final class ClinicalRecordPanel extends JPanel {
         styleSecondary(saveButton);
         stylePrimary(completeButton);
         actions.add(amendmentButton);
+        JButton historyButton = new JButton("View amendments");
+        styleSecondary(historyButton);
+        historyButton.addActionListener(event -> showAmendmentHistory());
+        actions.add(historyButton);
         actions.add(saveButton);
         actions.add(completeButton);
         GridBagConstraints buttons = constraints(0, 6);
@@ -197,10 +201,7 @@ public final class ClinicalRecordPanel extends JPanel {
         findingsArea.setText(value(currentRecord.findings()));
         treatmentArea.setText(value(currentRecord.treatmentNotes()));
         prescriptionArea.setText(value(currentRecord.prescription()));
-        followUpDateField.setText(
-                currentRecord.followUpDate() == null
-                        ? ""
-                        : currentRecord.followUpDate().toString());
+        followUpDateField.setDate(currentRecord.followUpDate());
         followUpAdviceField.setText(value(currentRecord.followUpAdvice()));
         statusLabel.setText("Status: " + currentRecord.status());
         setEditable("DRAFT".equals(currentRecord.status()));
@@ -212,8 +213,6 @@ public final class ClinicalRecordPanel extends JPanel {
             statusLabel.setText("Status: DRAFT");
             JOptionPane.showMessageDialog(
                     this, "Clinical draft saved.", "Draft saved", JOptionPane.INFORMATION_MESSAGE);
-        } catch (DateTimeParseException exception) {
-            showError("Use YYYY-MM-DD for the follow-up date.");
         } catch (SQLException | IllegalArgumentException | IllegalStateException exception) {
             showError(exception.getMessage());
         }
@@ -233,8 +232,6 @@ public final class ClinicalRecordPanel extends JPanel {
                     "The clinical record was completed successfully.",
                     "Visit completed",
                     JOptionPane.INFORMATION_MESSAGE);
-        } catch (DateTimeParseException exception) {
-            showError("Use YYYY-MM-DD for the follow-up date.");
         } catch (SQLException | IllegalArgumentException | IllegalStateException exception) {
             showError(exception.getMessage());
         }
@@ -270,10 +267,7 @@ public final class ClinicalRecordPanel extends JPanel {
         int index = appointmentCombo.getSelectedIndex();
         if (index < 0) throw new IllegalArgumentException("Select an appointment.");
         ClinicalAppointment appointment = appointments.get(index);
-        LocalDate followUp =
-                followUpDateField.getText().isBlank()
-                        ? null
-                        : LocalDate.parse(followUpDateField.getText().trim());
+        LocalDate followUp = followUpDateField.getDate();
         return new ClinicalRecord(
                 currentRecord == null ? 0 : currentRecord.id(),
                 appointment.appointmentId(),
@@ -289,12 +283,33 @@ public final class ClinicalRecordPanel extends JPanel {
                 currentRecord == null ? null : currentRecord.completedAt());
     }
 
+    private void showAmendmentHistory() {
+        if (currentRecord == null) {
+            showError("Select a saved clinical record.");
+            return;
+        }
+        try {
+            java.util.List<String> amendments = recordService.getAmendments(currentRecord.id());
+            JTextArea history = new JTextArea(16, 48);
+            history.setEditable(false);
+            history.setLineWrap(true);
+            history.setWrapStyleWord(true);
+            history.setText(amendments.isEmpty() ? "No amendments have been added."
+                    : String.join("\n\n------------------------------\n\n", amendments));
+            history.setCaretPosition(0);
+            JOptionPane.showMessageDialog(this, new JScrollPane(history),
+                    "Clinical amendment history", JOptionPane.INFORMATION_MESSAGE);
+        } catch (SQLException | IllegalArgumentException | IllegalStateException exception) {
+            showError(exception.getMessage());
+        }
+    }
+
     private void clearForm() {
         currentRecord = null;
         findingsArea.setText("");
         treatmentArea.setText("");
         prescriptionArea.setText("");
-        followUpDateField.setText("");
+        followUpDateField.clearDate();
         followUpAdviceField.setText("");
     }
 

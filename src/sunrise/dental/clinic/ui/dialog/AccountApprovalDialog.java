@@ -45,7 +45,7 @@ public class AccountApprovalDialog extends javax.swing.JDialog {
         detailLabel =
                 new javax.swing.JLabel(
                         "Selected request: Verify staff identity and assign the least-privileged"
-                            + " suitable role.");
+                                + " suitable role.");
         roleLabel = new javax.swing.JLabel("Approved role");
         roleComboBox =
                 new javax.swing.JComboBox<>(

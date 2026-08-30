@@ -2,6 +2,7 @@ package sunrise.dental.clinic.ui.panel;
 
 import sunrise.dental.clinic.model.AuditLog;
 import sunrise.dental.clinic.service.AuditService;
+import sunrise.dental.clinic.ui.components.DatePickerField;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -15,7 +16,6 @@ import java.awt.print.PrinterException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,8 +38,8 @@ public final class AuditHistoryPanel extends JPanel {
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final AuditService auditService = AuditService.getInstance();
-    private final JTextField fromDateField = new JTextField();
-    private final JTextField toDateField = new JTextField();
+    private final DatePickerField fromDateField = new DatePickerField();
+    private final DatePickerField toDateField = new DatePickerField();
     private final JTextField usernameField = new JTextField();
     private final JComboBox<String> actionCombo =
             new JComboBox<>(
@@ -206,8 +206,8 @@ public final class AuditHistoryPanel extends JPanel {
     }
 
     private void clearFilters() {
-        fromDateField.setText(LocalDate.now().minusDays(30).toString());
-        toDateField.setText(LocalDate.now().toString());
+        fromDateField.setDate(LocalDate.now().minusDays(30));
+        toDateField.setDate(LocalDate.now());
         usernameField.setText("");
         actionCombo.setSelectedIndex(0);
         entityCombo.setSelectedIndex(0);
@@ -218,12 +218,12 @@ public final class AuditHistoryPanel extends JPanel {
         LocalDate fromDate;
         LocalDate toDate;
         try {
-            fromDate = parseDate(fromDateField, "From date");
-            toDate = parseDate(toDateField, "To date");
+            fromDate = requiredDate(fromDateField, "From date");
+            toDate = requiredDate(toDateField, "To date");
             if (fromDate.isAfter(toDate)) {
                 throw new IllegalArgumentException("From date cannot be after the To date.");
             }
-        } catch (DateTimeParseException | IllegalArgumentException exception) {
+        } catch (IllegalArgumentException exception) {
             JOptionPane.showMessageDialog(
                     this,
                     exception.getMessage(),
@@ -275,8 +275,9 @@ public final class AuditHistoryPanel extends JPanel {
                         entry.summary()
                     });
         }
-        countLabel.setText(
-                displayedEntries.size() + (displayedEntries.size() == 1 ? " entry" : " entries"));
+        countLabel.setText(displayedEntries.isEmpty() ? "No audit entries found"
+                : displayedEntries.size()
+                        + (displayedEntries.size() == 1 ? " entry" : " entries"));
         updateActionState();
     }
 
@@ -323,15 +324,11 @@ public final class AuditHistoryPanel extends JPanel {
         }
     }
 
-    private LocalDate parseDate(JTextField field, String name) {
-        if (field.getText().isBlank()) {
+    private LocalDate requiredDate(DatePickerField field, String name) {
+        if (field.getDate() == null) {
             throw new IllegalArgumentException(name + " is required.");
         }
-        try {
-            return LocalDate.parse(field.getText().trim());
-        } catch (DateTimeParseException exception) {
-            throw new IllegalArgumentException(name + " must use YYYY-MM-DD.", exception);
-        }
+        return field.getDate();
     }
 
     private String selectedFilter(JComboBox<String> combo) {

@@ -49,6 +49,22 @@ public final class UserDao {
         }
     }
 
+    public void changeOwnPassword(long userId, String hash) throws SQLException {
+        String sql = """
+                UPDATE users
+                SET password_hash=?, failed_login_attempts=0, locked_until=NULL,
+                    password_changed_at=NOW()
+                WHERE user_id=? AND active=TRUE
+                """;
+        try (Connection connection = DatabaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, hash);
+            statement.setLong(2, userId);
+            if (statement.executeUpdate() != 1)
+                throw new SQLException("The current account could not be updated.");
+        }
+    }
+
     private static final String USER_SELECT =
             """
             SELECT u.user_id,u.username,u.password_hash,u.full_name,u.email,

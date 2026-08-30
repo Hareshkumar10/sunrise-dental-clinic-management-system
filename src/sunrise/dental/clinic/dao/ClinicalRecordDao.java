@@ -12,22 +12,45 @@ import java.util.Optional;
 /** Persists clinical records while protecting completed notes from overwrite. */
 public final class ClinicalRecordDao {
 
-    public record ClinicalAppointment(
-            long appointmentId,
-            long patientId,
-            long dentistId,
-            String appointmentNumber,
-            String patientNumber,
-            String patientName,
-            LocalDateTime scheduledStart,
-            String treatmentName) {
+    public static class ClinicalAppointment {
+        private final long appointmentId;
+        private final long patientId;
+        private final long dentistId;
+        private final String appointmentNumber;
+        private final String patientNumber;
+        private final String patientName;
+        private final LocalDateTime scheduledStart;
+        private final String treatmentName;
+
+        public ClinicalAppointment(long appointmentId, long patientId, long dentistId,
+                String appointmentNumber, String patientNumber, String patientName,
+                LocalDateTime scheduledStart, String treatmentName) {
+            this.appointmentId = appointmentId;
+            this.patientId = patientId;
+            this.dentistId = dentistId;
+            this.appointmentNumber = appointmentNumber;
+            this.patientNumber = patientNumber;
+            this.patientName = patientName;
+            this.scheduledStart = scheduledStart;
+            this.treatmentName = treatmentName;
+        }
+
+        public long appointmentId() { return appointmentId; }
+        public long patientId() { return patientId; }
+        public long dentistId() { return dentistId; }
+        public String appointmentNumber() { return appointmentNumber; }
+        public String patientNumber() { return patientNumber; }
+        public String patientName() { return patientName; }
+        public LocalDateTime scheduledStart() { return scheduledStart; }
+        public String treatmentName() { return treatmentName; }
+
         @Override
         public String toString() {
             return appointmentNumber + " — " + patientName + " — " + scheduledStart.toLocalDate();
         }
     }
 
-    public List<ClinicalAppointment> findClinicalAppointments() throws SQLException {
+    public List<ClinicalAppointment> findClinicalAppointments(long dentistUserId) throws SQLException {
         String sql =
                 """
                 SELECT a.appointment_id, a.patient_id, a.dentist_id, a.appointment_number,
@@ -35,15 +58,19 @@ public final class ClinicalRecordDao {
                        a.scheduled_start, COALESCE(t.treatment_name, 'General appointment') treatment_name
                 FROM appointments a
                 JOIN patients p ON p.patient_id = a.patient_id
+                JOIN dentists d ON d.dentist_id = a.dentist_id
                 LEFT JOIN treatments t ON t.treatment_id = a.primary_treatment_id
                 WHERE a.status NOT IN ('CANCELLED', 'NO_SHOW')
+                  AND (? = 0 OR d.user_id = ?)
                 ORDER BY a.scheduled_start DESC
                 """;
         try (Connection connection = DatabaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(sql);
-                ResultSet result = statement.executeQuery()) {
-            List<ClinicalAppointment> appointments = new ArrayList<>();
-            while (result.next()) {
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, dentistUserId);
+            statement.setLong(2, dentistUserId);
+            try (ResultSet result = statement.executeQuery()) {
+                List<ClinicalAppointment> appointments = new ArrayList<>();
+                while (result.next()) {
                 appointments.add(
                         new ClinicalAppointment(
                                 result.getLong("appointment_id"),
@@ -54,8 +81,30 @@ public final class ClinicalRecordDao {
                                 result.getString("patient_name"),
                                 result.getTimestamp("scheduled_start").toLocalDateTime(),
                                 result.getString("treatment_name")));
+                }
+                return appointments;
             }
-            return appointments;
+        }
+    }
+
+    public List<String> findAmendments(long clinicalRecordId) throws SQLException {
+        String sql = """
+                SELECT amendment_text, amendment_reason, amended_at
+                FROM clinical_record_amendments
+                WHERE clinical_record_id=? ORDER BY amended_at DESC
+                """;
+        try (Connection connection = DatabaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, clinicalRecordId);
+            try (ResultSet result = statement.executeQuery()) {
+                List<String> amendments = new ArrayList<>();
+                while (result.next()) {
+                    amendments.add(result.getTimestamp("amended_at") + "\nReason: "
+                            + result.getString("amendment_reason") + "\n"
+                            + result.getString("amendment_text"));
+                }
+                return amendments;
+            }
         }
     }
 

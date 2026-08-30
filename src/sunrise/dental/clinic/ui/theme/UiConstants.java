@@ -13,5 +13,5 @@ public final class UiConstants {
     public static final int ACTION_BUTTON_WIDTH = 125;
     public static final int ACTION_BUTTON_HEIGHT = 38;
 
-    private UiConstants() { }
+    private UiConstants() {}
 }

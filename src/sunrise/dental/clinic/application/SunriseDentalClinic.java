@@ -1,12 +1,11 @@
-package sunrise.dental.clinic;
+package sunrise.dental.clinic.application;
+
+import sunrise.dental.clinic.ui.frame.HomeFrame;
 
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
-import sunrise.dental.clinic.ui.HomeFrame;
 
-/**
- * Application entry point for the Sunrise Dental Clinic Management System.
- */
+/** Application entry point for the Sunrise Dental Clinic Management System. */
 public class SunriseDentalClinic {
 
     /**
@@ -22,10 +21,12 @@ public class SunriseDentalClinic {
             }
         } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
             java.util.logging.Logger.getLogger(SunriseDentalClinic.class.getName())
-                    .log(java.util.logging.Level.WARNING, "Unable to apply Nimbus look and feel", ex);
+                    .log(
+                            java.util.logging.Level.WARNING,
+                            "Unable to apply Nimbus look and feel",
+                            ex);
         }
 
         SwingUtilities.invokeLater(() -> new HomeFrame().setVisible(true));
     }
-    
 }

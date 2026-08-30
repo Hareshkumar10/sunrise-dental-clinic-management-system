@@ -32,6 +32,15 @@ class AppointmentServiceIntegrationTest {
     }
 
     @Test
+    void patientAppointmentHistoryLoads() throws Exception {
+        List<Appointment> history = service.findPatientHistory(1);
+        assertFalse(history.isEmpty());
+        for (Appointment appointment : history) {
+            assertEquals(1, appointment.patientId());
+        }
+    }
+
+    @Test
     void appointmentCanBeCreatedAndRescheduled() throws Exception {
         Patient patient = new PatientService().findActivePatients("PT-0248").getFirst();
         DentistOption dentist = service.getDentists().getFirst();

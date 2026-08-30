@@ -3,6 +3,8 @@ package sunrise.dental.clinic.service;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 
 import sunrise.dental.clinic.database.DatabaseConnection;
 import sunrise.dental.clinic.model.Patient;
@@ -18,6 +20,16 @@ class PatientServiceIntegrationTest {
     }
 
     private final PatientService service = new PatientService();
+
+    @BeforeEach
+    void startAdministratorSession() {
+        AccountService.LoginResult login = AccountService.getInstance().login("admin", "Admin@123");
+        assertTrue(login.isSuccessful(), login.getMessage());
+        SessionContext.start(login.getAccount());
+    }
+
+    @AfterEach
+    void clearSession() { SessionContext.clear(); }
 
     @Test
     void seededPatientsCanBeSearched() throws Exception {

@@ -13,22 +13,78 @@ import java.util.Optional;
 /** Executes invoice and payment operations with transactional balance updates. */
 public final class BillingDao {
 
-    public record BillableAppointment(
-            long id,
-            String number,
-            String patientName,
-            Long treatmentId,
-            String treatmentName,
-            BigDecimal standardFee,
-            BigDecimal consultationFee) {
+    public static class PaymentRow {
+        private final String receiptNumber;
+        private final BigDecimal amount;
+        private final String method;
+        private final String reference;
+        private final java.time.LocalDateTime paidAt;
+
+        public PaymentRow(String receiptNumber, BigDecimal amount, String method,
+                String reference, java.time.LocalDateTime paidAt) {
+            this.receiptNumber = receiptNumber;
+            this.amount = amount;
+            this.method = method;
+            this.reference = reference;
+            this.paidAt = paidAt;
+        }
+        public String receiptNumber() { return receiptNumber; }
+        public BigDecimal amount() { return amount; }
+        public String method() { return method; }
+        public String reference() { return reference; }
+        public java.time.LocalDateTime paidAt() { return paidAt; }
+    }
+
+    public static class BillableAppointment {
+        private final long id;
+        private final String number;
+        private final String patientName;
+        private final Long treatmentId;
+        private final String treatmentName;
+        private final BigDecimal standardFee;
+        private final BigDecimal consultationFee;
+
+        public BillableAppointment(long id, String number, String patientName, Long treatmentId,
+                String treatmentName, BigDecimal standardFee, BigDecimal consultationFee) {
+            this.id = id;
+            this.number = number;
+            this.patientName = patientName;
+            this.treatmentId = treatmentId;
+            this.treatmentName = treatmentName;
+            this.standardFee = standardFee;
+            this.consultationFee = consultationFee;
+        }
+
+        public long id() { return id; }
+        public String number() { return number; }
+        public String patientName() { return patientName; }
+        public Long treatmentId() { return treatmentId; }
+        public String treatmentName() { return treatmentName; }
+        public BigDecimal standardFee() { return standardFee; }
+        public BigDecimal consultationFee() { return consultationFee; }
+
         @Override
         public String toString() {
             return number + " — " + patientName;
         }
     }
 
-    public record BillingSummary(
-            BigDecimal outstanding, BigDecimal collectedToday, long invoiceCountToday) {}
+    public static class BillingSummary {
+        private final BigDecimal outstanding;
+        private final BigDecimal collectedToday;
+        private final long invoiceCountToday;
+
+        public BillingSummary(BigDecimal outstanding, BigDecimal collectedToday,
+                long invoiceCountToday) {
+            this.outstanding = outstanding;
+            this.collectedToday = collectedToday;
+            this.invoiceCountToday = invoiceCountToday;
+        }
+
+        public BigDecimal outstanding() { return outstanding; }
+        public BigDecimal collectedToday() { return collectedToday; }
+        public long invoiceCountToday() { return invoiceCountToday; }
+    }
 
     private static final String SELECT_BILL =
             """
@@ -130,7 +186,7 @@ public final class BillingDao {
                 """;
         String itemSql =
                 "INSERT INTO bill_items(bill_id,treatment_id,description,quantity,unit_price)"
-                    + " VALUES(?,?,?,1,?)";
+                        + " VALUES(?,?,?,1,?)";
         try (Connection connection = DatabaseConnection.getConnection()) {
             connection.setAutoCommit(false);
             try {
@@ -175,7 +231,7 @@ public final class BillingDao {
             throws SQLException {
         String lockSql =
                 "SELECT total_amount,amount_paid,payment_status FROM bills WHERE bill_id=? FOR"
-                    + " UPDATE";
+                        + " UPDATE";
         String paymentSql =
                 "INSERT INTO"
                     + " payments(receipt_number,bill_id,amount,payment_method,reference_number,paid_by)"
@@ -227,12 +283,35 @@ public final class BillingDao {
         }
     }
 
+    public List<PaymentRow> findPayments(long billId) throws SQLException {
+        String sql = """
+                SELECT receipt_number, amount, payment_method, reference_number, paid_at
+                FROM payments
+                WHERE bill_id=? AND payment_status='COMPLETED'
+                ORDER BY paid_at DESC
+                """;
+        try (Connection connection = DatabaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, billId);
+            try (ResultSet result = statement.executeQuery()) {
+                List<PaymentRow> payments = new ArrayList<>();
+                while (result.next()) {
+                    payments.add(new PaymentRow(result.getString("receipt_number"),
+                            result.getBigDecimal("amount"), result.getString("payment_method"),
+                            result.getString("reference_number"),
+                            result.getTimestamp("paid_at").toLocalDateTime()));
+                }
+                return payments;
+            }
+        }
+    }
+
     public void cancelUnpaidInvoice(long billId) throws SQLException {
         try (Connection connection = DatabaseConnection.getConnection();
                 PreparedStatement statement =
                         connection.prepareStatement(
                                 "UPDATE bills SET payment_status='VOID' WHERE bill_id=? AND"
-                                    + " amount_paid=0 AND payment_status='UNPAID'")) {
+                                        + " amount_paid=0 AND payment_status='UNPAID'")) {
             statement.setLong(1, billId);
             if (statement.executeUpdate() != 1)
                 throw new SQLException("Only an unpaid invoice can be cancelled.");

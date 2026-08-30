@@ -1,15 +1,343 @@
 <?xml version="1.0" encoding="UTF-8" ?>
+
 <Form version="1.3" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
-  <Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor"><Color blue="f5" green="f6" red="f2" type="rgb"/></Property><Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[820, 600]"/></Property></Properties>
-  <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/><AuxValue name="FormSettings_autoSetComponentName" type="java.lang.Boolean" value="false"/><AuxValue name="FormSettings_generateFQN" type="java.lang.Boolean" value="true"/><AuxValue name="FormSettings_generateMnemonicsCode" type="java.lang.Boolean" value="false"/><AuxValue name="FormSettings_i18nAutoMode" type="java.lang.Boolean" value="false"/><AuxValue name="FormSettings_layoutCodeTarget" type="java.lang.Integer" value="1"/><AuxValue name="FormSettings_listenerGenerationStyle" type="java.lang.Integer" value="3"/><AuxValue name="FormSettings_variablesLocal" type="java.lang.Boolean" value="false"/><AuxValue name="FormSettings_variablesModifier" type="java.lang.Integer" value="2"/></AuxValues>
-  <Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0"><Component id="headerPanel" max="32767"/><Group type="102"><EmptySpace min="-2" pref="26" max="-2"/><Group type="103" groupAlignment="0"><Component id="filterPanel" max="32767"/><Component id="recordsPanel" max="32767"/></Group><EmptySpace min="-2" pref="26" max="-2"/></Group></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0"><Group type="102"><Component id="headerPanel" pref="94"/><EmptySpace min="-2" pref="22" max="-2"/><Component id="filterPanel"/><EmptySpace min="-2" pref="20" max="-2"/><Component id="recordsPanel" max="32767"/><EmptySpace min="-2" pref="26" max="-2"/></Group></Group></DimensionLayout></Layout>
+  <Properties>
+    <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+      <Color blue="f5" green="f6" red="f2" type="rgb"/>
+    </Property>
+    <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
+      <Dimension value="[820, 600]"/>
+    </Property>
+  </Properties>
+  <AuxValues>
+    <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/>
+    <AuxValue name="FormSettings_autoSetComponentName" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_generateFQN" type="java.lang.Boolean" value="true"/>
+    <AuxValue name="FormSettings_generateMnemonicsCode" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_i18nAutoMode" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_layoutCodeTarget" type="java.lang.Integer" value="1"/>
+    <AuxValue name="FormSettings_listenerGenerationStyle" type="java.lang.Integer" value="3"/>
+    <AuxValue name="FormSettings_variablesLocal" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_variablesModifier" type="java.lang.Integer" value="2"/>
+  </AuxValues>
+
+  <Layout>
+    <DimensionLayout dim="0">
+      <Group type="103" groupAlignment="0" attributes="0">
+          <Component id="headerPanel" max="32767" attributes="0"/>
+          <Group type="102" attributes="0">
+              <EmptySpace min="-2" pref="26" max="-2" attributes="0"/>
+              <Group type="103" groupAlignment="0" attributes="0">
+                  <Component id="filterPanel" max="32767" attributes="0"/>
+                  <Component id="recordsPanel" max="32767" attributes="0"/>
+              </Group>
+              <EmptySpace min="-2" pref="26" max="-2" attributes="0"/>
+          </Group>
+      </Group>
+    </DimensionLayout>
+    <DimensionLayout dim="1">
+      <Group type="103" groupAlignment="0" attributes="0">
+          <Group type="102" attributes="0">
+              <Component id="headerPanel" attributes="0"/>
+              <EmptySpace min="-2" pref="22" max="-2" attributes="0"/>
+              <Component id="filterPanel" max="-2" attributes="0"/>
+              <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
+              <Component id="recordsPanel" max="32767" attributes="0"/>
+              <EmptySpace min="-2" pref="26" max="-2" attributes="0"/>
+          </Group>
+      </Group>
+    </DimensionLayout>
+  </Layout>
   <SubComponents>
-    <Container class="javax.swing.JPanel" name="headerPanel"><Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor"><Color blue="ff" green="ff" red="ff" type="rgb"/></Property></Properties><Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0"><Group type="102"><EmptySpace min="-2" pref="28" max="-2"/><Group type="103" groupAlignment="0"><Component id="titleLabel"/><Component id="subtitleLabel"/></Group><EmptySpace pref="315" max="32767"/><Component id="addPatientButton" pref="140"/><EmptySpace min="-2" pref="28" max="-2"/></Group></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0"><Group type="102"><EmptySpace min="-2" pref="20" max="-2"/><Group type="103" groupAlignment="3"><Group type="102"><Component id="titleLabel"/><EmptySpace max="-2"/><Component id="subtitleLabel"/></Group><Component id="addPatientButton" pref="40"/></Group><EmptySpace pref="20" max="32767"/></Group></Group></DimensionLayout></Layout><SubComponents><Component class="javax.swing.JLabel" name="titleLabel"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="Segoe UI" size="27" style="1"/></Property><Property name="text" type="java.lang.String" value="Patients"/></Properties></Component><Component class="javax.swing.JLabel" name="subtitleLabel"><Properties><Property name="text" type="java.lang.String" value="Register patients and manage their contact information"/></Properties></Component><Component class="javax.swing.JButton" name="addPatientButton"><Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor"><Color blue="45" green="7c" red="ef" type="rgb"/></Property><Property name="text" type="java.lang.String" value="+ Add patient"/></Properties></Component></SubComponents></Container>
-    <Container class="javax.swing.JPanel" name="filterPanel"><Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor"><Color blue="ff" green="ff" red="ff" type="rgb"/></Property></Properties><Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0"><Group type="102"><EmptySpace min="-2" pref="22" max="-2"/><Group type="103" groupAlignment="0"><Component id="searchLabel"/><Group type="102"><Component id="searchField" max="32767"/><EmptySpace min="-2" pref="12" max="-2"/><Component id="searchButton" pref="100"/><EmptySpace min="-2" pref="10" max="-2"/><Component id="clearButton" pref="88"/></Group></Group><EmptySpace min="-2" pref="22" max="-2"/></Group></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0"><Group type="102"><EmptySpace min="-2" pref="17" max="-2"/><Component id="searchLabel"/><EmptySpace max="-2"/><Group type="103" groupAlignment="3"><Component id="searchField" pref="38"/><Component id="searchButton" pref="38"/><Component id="clearButton" pref="38"/></Group><EmptySpace min="-2" pref="18" max="-2"/></Group></Group></DimensionLayout></Layout><SubComponents><Component class="javax.swing.JLabel" name="searchLabel"><Properties><Property name="text" type="java.lang.String" value="Find a patient"/></Properties></Component><Component class="javax.swing.JTextField" name="searchField"><Properties><Property name="toolTipText" type="java.lang.String" value="Search by patient number, name, or contact number"/></Properties></Component><Component class="javax.swing.JButton" name="searchButton"><Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor"><Color blue="46" green="3f" red="10" type="rgb"/></Property><Property name="text" type="java.lang.String" value="Search"/></Properties></Component><Component class="javax.swing.JButton" name="clearButton"><Properties><Property name="text" type="java.lang.String" value="Clear"/></Properties></Component></SubComponents></Container>
-    <Container class="javax.swing.JPanel" name="recordsPanel"><Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor"><Color blue="ff" green="ff" red="ff" type="rgb"/></Property></Properties><Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0"><Group type="102"><EmptySpace min="-2" pref="22" max="-2"/><Group type="103" groupAlignment="0"><Component id="tableScrollPane" max="32767"/><Group type="102"><Component id="recordsTitleLabel"/><EmptySpace type="unrelated"/><Component id="countLabel"/><EmptySpace min="0" pref="0" max="32767"/></Group><Group type="102"><EmptySpace min="0" pref="0" max="32767"/><Component id="viewButton" pref="115"/><EmptySpace min="-2" pref="10" max="-2"/><Component id="editButton" pref="115"/><EmptySpace min="-2" pref="10" max="-2"/><Component id="deleteButton" pref="95"/><EmptySpace min="-2" pref="10" max="-2"/><Component id="historyButton" pref="155"/></Group></Group><EmptySpace min="-2" pref="22" max="-2"/></Group></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0"><Group type="102"><EmptySpace min="-2" pref="19" max="-2"/><Group type="103" groupAlignment="3"><Component id="recordsTitleLabel"/><Component id="countLabel"/></Group><EmptySpace min="-2" pref="15" max="-2"/><Component id="tableScrollPane" pref="255" max="32767"/><EmptySpace min="-2" pref="14" max="-2"/><Group type="103" groupAlignment="3"><Component id="viewButton" pref="36"/><Component id="editButton" pref="36"/><Component id="deleteButton" pref="36"/><Component id="historyButton" pref="36"/></Group><EmptySpace min="-2" pref="18" max="-2"/></Group></Group></DimensionLayout></Layout><SubComponents>
-      <Component class="javax.swing.JLabel" name="recordsTitleLabel"><Properties><Property name="text" type="java.lang.String" value="Patient records"/></Properties></Component><Component class="javax.swing.JLabel" name="countLabel"><Properties><Property name="text" type="java.lang.String" value="248 patients"/></Properties></Component>
-      <Container class="javax.swing.JScrollPane" name="tableScrollPane"><AuxValues><AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/></AuxValues><Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/><SubComponents><Component class="javax.swing.JTable" name="patientsTable"><Properties><Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor"><Table columnCount="6" rowCount="5"><Column editable="false" title="Patient No." type="java.lang.Object"><Data value="PT-0248"/><Data value="PT-0247"/><Data value="PT-0246"/><Data value="PT-0245"/><Data value="PT-0244"/></Column><Column editable="false" title="Full name" type="java.lang.Object"><Data value="Nadeesha Perera"/><Data value="Kamal Fernando"/><Data value="Ishara Jayasinghe"/><Data value="Amal Rodrigo"/><Data value="Tharushi Silva"/></Column><Column editable="false" title="Contact" type="java.lang.Object"><Data value="077 234 5678"/><Data value="071 876 4321"/><Data value="076 555 0198"/><Data value="075 908 1224"/><Data value="072 440 8136"/></Column><Column editable="false" title="Email" type="java.lang.Object"><Data value="nadeesha@example.com"/><Data value="kamal@example.com"/><Data value="—"/><Data value="amal@example.com"/><Data value="tharushi@example.com"/></Column><Column editable="false" title="Date of birth" type="java.lang.Object"><Data value="1993-06-14"/><Data value="1985-11-02"/><Data value="2000-03-27"/><Data value="1978-09-09"/><Data value="1996-01-21"/></Column><Column editable="false" title="Last visit" type="java.lang.Object"><Data value="2026-08-18"/><Data value="2026-08-17"/><Data value="2026-08-16"/><Data value="2026-08-15"/><Data value="2026-08-14"/></Column></Table></Property><Property name="rowHeight" type="int" value="34"/></Properties></Component></SubComponents></Container>
-      <Component class="javax.swing.JButton" name="viewButton"><Properties><Property name="text" type="java.lang.String" value="View details"/></Properties></Component><Component class="javax.swing.JButton" name="editButton"><Properties><Property name="text" type="java.lang.String" value="Edit / Update"/></Properties></Component><Component class="javax.swing.JButton" name="deleteButton"><Properties><Property name="text" type="java.lang.String" value="Archive"/><Property name="toolTipText" type="java.lang.String" value="Archive the selected patient while preserving linked clinic history"/></Properties></Component><Component class="javax.swing.JButton" name="historyButton"><Properties><Property name="text" type="java.lang.String" value="Appointment history"/></Properties></Component>
-    </SubComponents></Container>
+    <Container class="javax.swing.JPanel" name="headerPanel">
+      <Properties>
+        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+          <Color blue="ff" green="ff" red="ff" type="rgb"/>
+        </Property>
+      </Properties>
+
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="-2" pref="28" max="-2" attributes="0"/>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                      <Component id="titleLabel" attributes="0"/>
+                      <Component id="subtitleLabel" attributes="0"/>
+                  </Group>
+                  <EmptySpace pref="225" max="32767" attributes="0"/>
+                  <Component id="archivedButton" attributes="0"/>
+                  <EmptySpace min="-2" pref="10" max="-2" attributes="0"/>
+                  <Component id="addPatientButton" attributes="0"/>
+                  <EmptySpace min="-2" pref="28" max="-2" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+        <DimensionLayout dim="1">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                      <Group type="102" alignment="0" attributes="0">
+                          <Component id="titleLabel" attributes="0"/>
+                          <EmptySpace max="-2" attributes="0"/>
+                          <Component id="subtitleLabel" attributes="0"/>
+                      </Group>
+                      <Group type="103" groupAlignment="3" attributes="0">
+                          <Component id="archivedButton" min="-2" pref="40" max="-2" attributes="0"/>
+                          <Component id="addPatientButton" min="-2" pref="40" max="-2" attributes="0"/>
+                      </Group>
+                  </Group>
+                  <EmptySpace pref="20" max="32767" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+      </Layout>
+      <SubComponents>
+        <Component class="javax.swing.JLabel" name="titleLabel">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="27" style="1"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="Patients"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JLabel" name="subtitleLabel">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Register patients and manage their contact information"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JButton" name="archivedButton">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Archived"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JButton" name="addPatientButton">
+          <Properties>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="45" green="7c" red="ef" type="rgb"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="+ Add patient"/>
+          </Properties>
+        </Component>
+      </SubComponents>
+    </Container>
+    <Container class="javax.swing.JPanel" name="filterPanel">
+      <Properties>
+        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+          <Color blue="ff" green="ff" red="ff" type="rgb"/>
+        </Property>
+      </Properties>
+
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="-2" pref="22" max="-2" attributes="0"/>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                      <Component id="searchLabel" attributes="0"/>
+                      <Group type="102" attributes="0">
+                          <Component id="searchField" max="32767" attributes="0"/>
+                          <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
+                          <Component id="searchButton" attributes="0"/>
+                          <EmptySpace min="-2" pref="10" max="-2" attributes="0"/>
+                          <Component id="clearButton" attributes="0"/>
+                      </Group>
+                  </Group>
+                  <EmptySpace min="-2" pref="22" max="-2" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+        <DimensionLayout dim="1">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="-2" pref="17" max="-2" attributes="0"/>
+                  <Component id="searchLabel" attributes="0"/>
+                  <EmptySpace max="-2" attributes="0"/>
+                  <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="searchField" pref="38" attributes="0"/>
+                      <Component id="searchButton" attributes="0"/>
+                      <Component id="clearButton" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+      </Layout>
+      <SubComponents>
+        <Component class="javax.swing.JLabel" name="searchLabel">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Find a patient"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JTextField" name="searchField">
+          <Properties>
+            <Property name="toolTipText" type="java.lang.String" value="Search by patient number, name, or contact number"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JButton" name="searchButton">
+          <Properties>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="46" green="3f" red="10" type="rgb"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="Search"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JButton" name="clearButton">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Clear"/>
+          </Properties>
+        </Component>
+      </SubComponents>
+    </Container>
+    <Container class="javax.swing.JPanel" name="recordsPanel">
+      <Properties>
+        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+          <Color blue="ff" green="ff" red="ff" type="rgb"/>
+        </Property>
+      </Properties>
+
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="-2" pref="22" max="-2" attributes="0"/>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                      <Component id="tableScrollPane" max="32767" attributes="0"/>
+                      <Group type="102" attributes="0">
+                          <Component id="recordsTitleLabel" attributes="0"/>
+                          <EmptySpace type="unrelated" attributes="0"/>
+                          <Component id="countLabel" attributes="0"/>
+                      </Group>
+                      <Group type="102" attributes="0">
+                          <Component id="viewButton" attributes="0"/>
+                          <EmptySpace min="-2" pref="10" max="-2" attributes="0"/>
+                          <Component id="editButton" attributes="0"/>
+                          <EmptySpace min="-2" pref="10" max="-2" attributes="0"/>
+                          <Component id="deleteButton" attributes="0"/>
+                          <EmptySpace min="-2" pref="10" max="-2" attributes="0"/>
+                          <Component id="historyButton" attributes="0"/>
+                      </Group>
+                  </Group>
+                  <EmptySpace min="-2" pref="22" max="-2" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+        <DimensionLayout dim="1">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="-2" pref="19" max="-2" attributes="0"/>
+                  <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="recordsTitleLabel" attributes="0"/>
+                      <Component id="countLabel" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
+                  <Component id="tableScrollPane" pref="255" max="32767" attributes="0"/>
+                  <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
+                  <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="viewButton" attributes="0"/>
+                      <Component id="editButton" attributes="0"/>
+                      <Component id="deleteButton" attributes="0"/>
+                      <Component id="historyButton" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+      </Layout>
+      <SubComponents>
+        <Component class="javax.swing.JLabel" name="recordsTitleLabel">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Patient records"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JLabel" name="countLabel">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="248 patients"/>
+          </Properties>
+        </Component>
+        <Container class="javax.swing.JScrollPane" name="tableScrollPane">
+          <AuxValues>
+            <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/>
+          </AuxValues>
+
+          <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
+          <SubComponents>
+            <Component class="javax.swing.JTable" name="patientsTable">
+              <Properties>
+                <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
+                  <Table columnCount="6" rowCount="5">
+                    <Column editable="false" title="Patient No." type="java.lang.Object">
+                      <Data value="PT-0248"/>
+                      <Data value="PT-0247"/>
+                      <Data value="PT-0246"/>
+                      <Data value="PT-0245"/>
+                      <Data value="PT-0244"/>
+                    </Column>
+                    <Column editable="false" title="Full name" type="java.lang.Object">
+                      <Data value="Nadeesha Perera"/>
+                      <Data value="Kamal Fernando"/>
+                      <Data value="Ishara Jayasinghe"/>
+                      <Data value="Amal Rodrigo"/>
+                      <Data value="Tharushi Silva"/>
+                    </Column>
+                    <Column editable="false" title="Contact" type="java.lang.Object">
+                      <Data value="077 234 5678"/>
+                      <Data value="071 876 4321"/>
+                      <Data value="076 555 0198"/>
+                      <Data value="075 908 1224"/>
+                      <Data value="072 440 8136"/>
+                    </Column>
+                    <Column editable="false" title="Email" type="java.lang.Object">
+                      <Data value="nadeesha@example.com"/>
+                      <Data value="kamal@example.com"/>
+                      <Data value="&#x2014;"/>
+                      <Data value="amal@example.com"/>
+                      <Data value="tharushi@example.com"/>
+                    </Column>
+                    <Column editable="false" title="Date of birth" type="java.lang.Object">
+                      <Data value="1993-06-14"/>
+                      <Data value="1985-11-02"/>
+                      <Data value="2000-03-27"/>
+                      <Data value="1978-09-09"/>
+                      <Data value="1996-01-21"/>
+                    </Column>
+                    <Column editable="false" title="Last visit" type="java.lang.Object">
+                      <Data value="2026-08-18"/>
+                      <Data value="2026-08-17"/>
+                      <Data value="2026-08-16"/>
+                      <Data value="2026-08-15"/>
+                      <Data value="2026-08-14"/>
+                    </Column>
+                  </Table>
+                </Property>
+                <Property name="rowHeight" type="int" value="34"/>
+              </Properties>
+            </Component>
+          </SubComponents>
+        </Container>
+        <Component class="javax.swing.JButton" name="viewButton">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="View details"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JButton" name="editButton">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Edit / Update"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JButton" name="deleteButton">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Archive"/>
+            <Property name="toolTipText" type="java.lang.String" value="Archive the selected patient while preserving linked clinic history"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JButton" name="historyButton">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Appointment history"/>
+          </Properties>
+        </Component>
+      </SubComponents>
+    </Container>
   </SubComponents>
 </Form>

@@ -2,11 +2,11 @@ package sunrise.dental.clinic.ui.dialog;
 
 import sunrise.dental.clinic.model.Patient;
 import sunrise.dental.clinic.service.PatientService;
+import sunrise.dental.clinic.ui.components.DatePickerField;
 
 import java.awt.*;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 
 import javax.swing.*;
 
@@ -22,7 +22,7 @@ public final class PatientDialog extends JDialog {
     private final JTextField firstNameField = new JTextField();
     private final JTextField lastNameField = new JTextField();
     private final JTextField contactField = new JTextField();
-    private final JTextField dateOfBirthField = new JTextField();
+    private final DatePickerField dateOfBirthField = new DatePickerField();
     private final JComboBox<String> genderCombo =
             new JComboBox<>(
                     new String[] {"Not specified", "Male", "Female", "Other", "Prefer not to say"});
@@ -114,7 +114,7 @@ public final class PatientDialog extends JDialog {
                 2,
                 "Contact number *",
                 contactField,
-                "Date of birth (YYYY-MM-DD)",
+                "Date of birth",
                 dateOfBirthField);
         addPair(form, 4, "Gender", genderCombo, "Email address", emailField);
         addPair(
@@ -140,7 +140,7 @@ public final class PatientDialog extends JDialog {
         notes.weighty = 1;
         notes.fill = GridBagConstraints.BOTH;
         form.add(new JScrollPane(notesArea), notes);
-        dateOfBirthField.setToolTipText("Example: 1990-12-31");
+        dateOfBirthField.setToolTipText("Click to choose the date of birth");
 
         JScrollPane scrollPane = new JScrollPane(form);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
@@ -233,10 +233,7 @@ public final class PatientDialog extends JDialog {
         firstNameField.setText(existingPatient.firstName());
         lastNameField.setText(existingPatient.lastName());
         contactField.setText(existingPatient.contactNumber());
-        dateOfBirthField.setText(
-                existingPatient.dateOfBirth() == null
-                        ? ""
-                        : existingPatient.dateOfBirth().toString());
+        dateOfBirthField.setDate(existingPatient.dateOfBirth());
         genderCombo.setSelectedItem(displayGender(existingPatient.gender()));
         emailField.setText(value(existingPatient.email()));
         addressLine1Field.setText(existingPatient.addressLine1());
@@ -272,10 +269,7 @@ public final class PatientDialog extends JDialog {
         errorLabel.setText(" ");
         saveButton.setEnabled(false);
         try {
-            LocalDate birthDate =
-                    dateOfBirthField.getText().isBlank()
-                            ? null
-                            : LocalDate.parse(dateOfBirthField.getText().trim());
+            LocalDate birthDate = dateOfBirthField.getDate();
             Patient patient =
                     new Patient(
                             existingPatient == null ? 0 : existingPatient.id(),
@@ -302,8 +296,6 @@ public final class PatientDialog extends JDialog {
                     "Patient saved",
                     JOptionPane.INFORMATION_MESSAGE);
             dispose();
-        } catch (DateTimeParseException exception) {
-            errorLabel.setText("Use YYYY-MM-DD for the date of birth.");
         } catch (IllegalArgumentException exception) {
             errorLabel.setText(exception.getMessage());
         } catch (SQLException exception) {
@@ -314,29 +306,53 @@ public final class PatientDialog extends JDialog {
     }
 
     private String databaseGender() {
-        return switch (genderCombo.getSelectedIndex()) {
-            case 1 -> "MALE";
-            case 2 -> "FEMALE";
-            case 3 -> "OTHER";
-            case 4 -> "PREFER_NOT_TO_SAY";
-            default -> null;
-        };
+        int selectedIndex = genderCombo.getSelectedIndex();
+        if (selectedIndex == 1) {
+            return "MALE";
+        }
+        if (selectedIndex == 2) {
+            return "FEMALE";
+        }
+        if (selectedIndex == 3) {
+            return "OTHER";
+        }
+        if (selectedIndex == 4) {
+            return "PREFER_NOT_TO_SAY";
+        }
+        return null;
     }
 
     private String displayGender(String gender) {
         if (gender == null) {
             return "Not specified";
         }
-        return switch (gender) {
-            case "MALE" -> "Male";
-            case "FEMALE" -> "Female";
-            case "OTHER" -> "Other";
-            case "PREFER_NOT_TO_SAY" -> "Prefer not to say";
-            default -> "Not specified";
-        };
+        if ("MALE".equals(gender)) {
+            return "Male";
+        }
+        if ("FEMALE".equals(gender)) {
+            return "Female";
+        }
+        if ("OTHER".equals(gender)) {
+            return "Other";
+        }
+        if ("PREFER_NOT_TO_SAY".equals(gender)) {
+            return "Prefer not to say";
+        }
+        return "Not specified";
     }
 
     private String value(String text) {
         return text == null ? "" : text;
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(
+                () -> {
+                    JFrame previewFrame = new JFrame("Patient design preview");
+                    previewFrame.setSize(300, 180);
+                    previewFrame.setLocationRelativeTo(null);
+                    previewFrame.setVisible(true);
+                    new PatientDialog(previewFrame, false).setVisible(true);
+                });
     }
 }

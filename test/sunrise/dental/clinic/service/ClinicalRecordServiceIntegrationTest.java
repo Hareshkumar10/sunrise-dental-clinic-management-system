@@ -3,6 +3,8 @@ package sunrise.dental.clinic.service;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 
 import sunrise.dental.clinic.dao.ClinicalRecordDao.ClinicalAppointment;
 import sunrise.dental.clinic.database.DatabaseConnection;
@@ -18,6 +20,12 @@ class ClinicalRecordServiceIntegrationTest {
 
     private final ClinicalRecordService service = new ClinicalRecordService();
 
+    @BeforeEach
+    void prepareSession() { startAdministratorSession(); }
+
+    @AfterEach
+    void clearSession() { SessionContext.clear(); }
+
     @Test
     void completedSeedRecordLoadsAsReadOnly() throws Exception {
         ClinicalAppointment appointment =
@@ -32,7 +40,6 @@ class ClinicalRecordServiceIntegrationTest {
 
     @Test
     void draftCanBeCompletedAndAmendedWithoutOverwritingNotes() throws Exception {
-        startAdministratorSession();
         ClinicalAppointment appointment =
                 service.getAppointments().stream()
                         .filter(item -> item.appointmentNumber().equals("APT-1025"))

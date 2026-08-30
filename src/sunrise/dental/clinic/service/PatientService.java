@@ -32,6 +32,11 @@ public final class PatientService {
         return patientDao.findActive(searchText);
     }
 
+    public List<Patient> findArchivedPatients(String searchText) throws SQLException {
+        AccessControl.requireRole("Administrator", "Receptionist");
+        return patientDao.findArchived(searchText);
+    }
+
     public Patient findPatient(long patientId) throws SQLException {
         return patientDao
                 .findById(patientId)
@@ -54,6 +59,7 @@ public final class PatientService {
     }
 
     public void archive(long patientId) throws SQLException {
+        AccessControl.requireRole("Administrator", "Receptionist");
         Patient patient = findPatient(patientId);
         if (!patientDao.archive(patientId)) {
             throw new IllegalArgumentException(
@@ -65,6 +71,15 @@ public final class PatientService {
                         "PATIENT",
                         patient.patientNumber(),
                         "Archived patient " + patient.fullName());
+    }
+
+    public void restore(long patientId) throws SQLException {
+        AccessControl.requireRole("Administrator", "Receptionist");
+        if (patientId <= 0) throw new IllegalArgumentException("Select an archived patient.");
+        if (!patientDao.restore(patientId))
+            throw new IllegalArgumentException("The patient is already active or was not found.");
+        AuditService.getInstance().record("PATIENT_RESTORED", "PATIENT", patientId,
+                "Restored an archived patient record");
     }
 
     private Patient validateAndClean(Patient patient) {

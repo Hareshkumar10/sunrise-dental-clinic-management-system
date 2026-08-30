@@ -15,7 +15,10 @@ public final class ClinicalRecordService {
     private final ClinicalRecordDao recordDao = new ClinicalRecordDao();
 
     public List<ClinicalAppointment> getAppointments() throws SQLException {
-        return recordDao.findClinicalAppointments();
+        AccessControl.requireRole("Administrator", "Dentist");
+        long dentistUserId = "Dentist".equalsIgnoreCase(SessionContext.getRole())
+                ? SessionContext.requireUserId() : 0;
+        return recordDao.findClinicalAppointments(dentistUserId);
     }
 
     public Optional<ClinicalRecord> findByAppointment(long appointmentId) throws SQLException {
@@ -23,6 +26,7 @@ public final class ClinicalRecordService {
     }
 
     public ClinicalRecord saveDraft(ClinicalRecord record) throws SQLException {
+        AccessControl.requireRole("Administrator", "Dentist");
         return saveDraftForUser(record, SessionContext.requireUserId());
     }
 
@@ -54,6 +58,7 @@ public final class ClinicalRecordService {
     }
 
     public ClinicalRecord complete(ClinicalRecord record) throws SQLException {
+        AccessControl.requireRole("Administrator", "Dentist");
         ClinicalRecord saved = saveDraft(record);
         recordDao.complete(saved.id());
         ClinicalRecord completedRecord =
@@ -69,6 +74,7 @@ public final class ClinicalRecordService {
     }
 
     public void addAmendment(long recordId, String amendment, String reason) throws SQLException {
+        AccessControl.requireRole("Administrator", "Dentist");
         if (amendment == null || amendment.isBlank())
             throw new IllegalArgumentException("Amendment text is required.");
         if (reason == null || reason.isBlank())
@@ -81,6 +87,12 @@ public final class ClinicalRecordService {
                         "CLINICAL_RECORD",
                         recordId,
                         "Added clinical amendment: " + reason.trim());
+    }
+
+    public List<String> getAmendments(long recordId) throws SQLException {
+        AccessControl.requireRole("Administrator", "Dentist");
+        if (recordId <= 0) throw new IllegalArgumentException("Select a clinical record.");
+        return recordDao.findAmendments(recordId);
     }
 
     private void validateNotes(ClinicalRecord record) {

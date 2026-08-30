@@ -181,6 +181,28 @@ public final class AccountService {
         }
     }
 
+    public synchronized void changeCurrentPassword(
+            String currentPassword, String newPassword, String confirmedPassword) {
+        if (currentPassword == null || currentPassword.isBlank())
+            throw new IllegalArgumentException("Current password is required.");
+        validatePassword(newPassword);
+        if (!newPassword.equals(confirmedPassword))
+            throw new IllegalArgumentException("New passwords do not match.");
+        if (currentPassword.equals(newPassword))
+            throw new IllegalArgumentException("New password must be different from the current password.");
+        try {
+            User user = users.findByUsername(SessionContext.getUsername())
+                    .orElseThrow(() -> new IllegalStateException("The signed-in account was not found."));
+            if (!BCrypt.checkpw(currentPassword, user.passwordHash()))
+                throw new IllegalArgumentException("Current password is incorrect.");
+            users.changeOwnPassword(user.id(), BCrypt.hashpw(newPassword, BCrypt.gensalt(12)));
+            AuditService.getInstance().record("PASSWORD_CHANGED", "USER_ACCOUNT", user.id(),
+                    "User changed their own password");
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Password could not be changed. Check the database connection.");
+        }
+    }
+
     public synchronized List<Account> getPendingAccounts() {
         try {
             List<Account> result = new ArrayList<>();
@@ -212,6 +234,7 @@ public final class AccountService {
     }
 
     public synchronized void approve(String id, String role) {
+        AccessControl.requireRole("Administrator");
         try {
             requests.approve(number(id), roleCode(role), users);
             AuditService.getInstance()
@@ -228,6 +251,7 @@ public final class AccountService {
     }
 
     public synchronized void reject(String id) {
+        AccessControl.requireRole("Administrator");
         try {
             requests.reject(number(id), users);
             AuditService.getInstance()
@@ -240,6 +264,7 @@ public final class AccountService {
     }
 
     public synchronized void updateAccount(Account account, String fullName, String role) {
+        AccessControl.requireRole("Administrator");
         try {
             if (fullName == null || fullName.isBlank())
                 throw new IllegalArgumentException("Staff name is required.");
@@ -256,6 +281,9 @@ public final class AccountService {
     }
 
     public synchronized void setAccountActive(Account account, boolean active) {
+        AccessControl.requireRole("Administrator");
+        if (account != null && account.getUserId() == SessionContext.requireUserId())
+            throw new IllegalStateException("You cannot change the status of your own account.");
         try {
             users.setActive(account.getUserId(), active);
             AuditService.getInstance()
@@ -271,6 +299,9 @@ public final class AccountService {
     }
 
     public synchronized void resetPassword(Account account, String temporaryPassword) {
+        AccessControl.requireRole("Administrator");
+        if (account != null && account.getUserId() == SessionContext.requireUserId())
+            throw new IllegalStateException("Use My Profile to change your own password.");
         try {
             users.resetPassword(
                     account.getUserId(), BCrypt.hashpw(temporaryPassword, BCrypt.gensalt(12)));
@@ -303,6 +334,17 @@ public final class AccountService {
         return hash != null && hash.matches("^\\$2[ayb]\\$\\d{2}\\$.{53}$");
     }
 
+    private void validatePassword(String password) {
+        if (password == null || password.length() < 8)
+            throw new IllegalArgumentException("Password must contain at least 8 characters.");
+        if (!password.matches(".*[A-Z].*"))
+            throw new IllegalArgumentException("Password must contain an uppercase letter.");
+        if (!password.matches(".*[a-z].*"))
+            throw new IllegalArgumentException("Password must contain a lowercase letter.");
+        if (!password.matches(".*[0-9].*"))
+            throw new IllegalArgumentException("Password must contain a number.");
+    }
+
     private Account account(User u, Status s) {
         return new Account(
                 id("USR", u.id()), u.fullName(), u.username(), u.email(), u.roleName(), s);
@@ -310,29 +352,40 @@ public final class AccountService {
 
     private Status status(User u) {
         if (!u.active()
-                || Set.of("DEACTIVATED", "SUSPENDED", "DELETED").contains(u.accountStatus()))
+                || Set.of("DEACTIVATED", "SUSPENDED", "DELETED").contains(u.accountStatus())) {
             return Status.DISABLED;
-        if ("LOCKED".equals(u.accountStatus())) return Status.LOCKED;
+        }
+        if ("LOCKED".equals(u.accountStatus())) {
+            return Status.LOCKED;
+        }
         return Status.ACTIVE;
     }
 
     private String statusMessage(String s) {
-        return switch (s) {
-            case "LOCKED" -> "This account is temporarily locked. Try again later.";
-            case "PENDING_VERIFICATION" -> "Your account is awaiting administrator approval.";
-            default -> "This account is disabled. Contact the administrator.";
-        };
+        if ("LOCKED".equals(s)) {
+            return "This account is temporarily locked. Try again later.";
+        }
+        if ("PENDING_VERIFICATION".equals(s)) {
+            return "Your account is awaiting administrator approval.";
+        }
+        return "This account is disabled. Contact the administrator.";
     }
 
     private String roleCode(String role) {
-        if (role == null) throw new IllegalArgumentException("Select an account role.");
-        return switch (role.trim().toUpperCase(Locale.ROOT)) {
-            case "ADMIN", "ADMINISTRATOR" -> "ADMIN";
-            case "RECEPTIONIST" -> "RECEPTIONIST";
-            case "DENTIST" -> "DENTIST";
-            case "CASHIER" -> "CASHIER";
-            default -> throw new IllegalArgumentException("Unknown account role: " + role);
-        };
+        if (role == null) {
+            throw new IllegalArgumentException("Select an account role.");
+        }
+
+        String selectedRole = role.trim().toUpperCase(Locale.ROOT);
+        if ("ADMIN".equals(selectedRole) || "ADMINISTRATOR".equals(selectedRole)) {
+            return "ADMIN";
+        }
+        if ("RECEPTIONIST".equals(selectedRole)
+                || "DENTIST".equals(selectedRole)
+                || "CASHIER".equals(selectedRole)) {
+            return selectedRole;
+        }
+        throw new IllegalArgumentException("Unknown account role: " + role);
     }
 
     private String displayRole(String code) {
@@ -343,7 +396,9 @@ public final class AccountService {
 
     private long number(String value) {
         int dash = value.indexOf('-');
-        if (dash < 0) throw new IllegalArgumentException("Invalid account request number.");
+        if (dash < 0) {
+            throw new IllegalArgumentException("Invalid account request number.");
+        }
         return Long.parseLong(value.substring(dash + 1));
     }
 

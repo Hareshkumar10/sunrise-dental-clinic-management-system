@@ -26,9 +26,10 @@ public class UserManagementPanel extends javax.swing.JPanel {
         statusButton.addActionListener(e -> changeActive(true));
         resetButton.addActionListener(e -> resetPassword());
         editButton.addActionListener(e -> editAccount());
+        setupButton.addActionListener(e -> openClinicSetup());
         addButton.addActionListener(
                 e -> {
-                    new sunrise.dental.clinic.ui.AccountRequestFrame().setVisible(true);
+                    new sunrise.dental.clinic.ui.frame.AccountRequestFrame().setVisible(true);
                 });
         usersTable.getSelectionModel().addListSelectionListener(e -> updateButtons());
         refreshAccountData();
@@ -41,10 +42,11 @@ public class UserManagementPanel extends javax.swing.JPanel {
         subtitleLabel =
                 new javax.swing.JLabel("Approve staff access and manage roles and account status");
         addButton = new javax.swing.JButton("+ Add user");
+        setupButton = new javax.swing.JButton("Clinic setup");
         pendingPanel = new javax.swing.JPanel();
         pendingLabel = new javax.swing.JLabel("Pending account requests");
         pendingCount = new javax.swing.JLabel("3 awaiting review");
-        reviewButton = new javax.swing.JButton("Review requests");
+        reviewButton = new javax.swing.JButton("Review");
         usersPanel = new javax.swing.JPanel();
         usersLabel = new javax.swing.JLabel("Staff accounts");
         searchField = new javax.swing.JTextField();
@@ -61,7 +63,7 @@ public class UserManagementPanel extends javax.swing.JPanel {
                         new String[] {
                             "User ID", "Username", "Staff member", "Role", "Status", "Last login"
                         });
-        editButton = new javax.swing.JButton("Edit / Update");
+        editButton = new javax.swing.JButton("Edit");
         statusButton = new javax.swing.JButton("Activate");
         resetButton = new javax.swing.JButton("Reset password");
         deleteButton = new javax.swing.JButton("Disable");
@@ -72,6 +74,7 @@ public class UserManagementPanel extends javax.swing.JPanel {
         titleLabel.setForeground(new Color(16, 63, 70));
         subtitleLabel.setForeground(new Color(99, 111, 112));
         primary(addButton);
+        secondary(setupButton);
         javax.swing.GroupLayout h = new javax.swing.GroupLayout(headerPanel);
         headerPanel.setLayout(h);
         h.setHorizontalGroup(
@@ -81,7 +84,9 @@ public class UserManagementPanel extends javax.swing.JPanel {
                                 h.createParallelGroup()
                                         .addComponent(titleLabel)
                                         .addComponent(subtitleLabel))
-                        .addGap(0, 0, Short.MAX_VALUE)
+                         .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(setupButton, 125, 125, 125)
+                        .addGap(10)
                         .addComponent(addButton, 120, 120, 120)
                         .addGap(28));
         h.setVerticalGroup(
@@ -94,6 +99,7 @@ public class UserManagementPanel extends javax.swing.JPanel {
                                                         .addComponent(titleLabel)
                                                         .addGap(6)
                                                         .addComponent(subtitleLabel))
+                                        .addComponent(setupButton, 40, 40, 40)
                                         .addComponent(addButton, 40, 40, 40))
                         .addGap(20));
         pendingPanel.setBackground(new Color(255, 247, 242));
@@ -236,10 +242,18 @@ public class UserManagementPanel extends javax.swing.JPanel {
         refreshAccountData();
     }
 
+    private void openClinicSetup() {
+        java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(this);
+        if (window instanceof sunrise.dental.clinic.ui.frame.MainFrame) {
+            ((sunrise.dental.clinic.ui.frame.MainFrame) window).showClinicSetup();
+        }
+    }
+
     private void refreshAccountData() {
         java.util.List<sunrise.dental.clinic.service.AccountService.Account> pending =
                 sunrise.dental.clinic.service.AccountService.getInstance().getPendingAccounts();
-        pendingCount.setText(pending.size() + " awaiting review");
+        pendingCount.setText(pending.isEmpty() ? "No pending requests"
+                : pending.size() + " awaiting review");
         javax.swing.table.DefaultTableModel model =
                 new javax.swing.table.DefaultTableModel(
                         new String[] {
@@ -271,6 +285,8 @@ public class UserManagementPanel extends javax.swing.JPanel {
                         });
             }
         usersTable.setModel(model);
+        usersLabel.setText(accounts.isEmpty() ? "No staff accounts found"
+                : accounts.size() + " staff account(s)");
         updateButtons();
     }
 
@@ -288,15 +304,19 @@ public class UserManagementPanel extends javax.swing.JPanel {
     }
 
     private void changeActive(boolean active) {
-        var a = selected();
-        if (a == null) return;
+        sunrise.dental.clinic.service.AccountService.Account a = selected();
+        if (a == null) {
+            return;
+        }
         if (!sunrise.dental.clinic.ui.util.UiActions.confirm(
                 this,
                 active ? "Activate account?" : "Disable account?",
                 active
                         ? "The staff member will regain application access."
                         : "The staff member will no longer be able to sign in.",
-                active ? "Activate" : "Disable")) return;
+                active ? "Activate" : "Disable")) {
+            return;
+        }
         try {
             sunrise.dental.clinic.service.AccountService.getInstance().setAccountActive(a, active);
             javax.swing.JOptionPane.showMessageDialog(
@@ -318,8 +338,10 @@ public class UserManagementPanel extends javax.swing.JPanel {
     }
 
     private void resetPassword() {
-        var a = selected();
-        if (a == null) return;
+        sunrise.dental.clinic.service.AccountService.Account a = selected();
+        if (a == null) {
+            return;
+        }
         String password = "Welcome@123";
         if (!sunrise.dental.clinic.ui.util.UiActions.confirm(
                 this,
@@ -328,7 +350,9 @@ public class UserManagementPanel extends javax.swing.JPanel {
                         + a.getUsername()
                         + ". The temporary password is "
                         + password,
-                "Reset password")) return;
+                "Reset password")) {
+            return;
+        }
         try {
             sunrise.dental.clinic.service.AccountService.getInstance().resetPassword(a, password);
             javax.swing.JOptionPane.showMessageDialog(
@@ -346,8 +370,10 @@ public class UserManagementPanel extends javax.swing.JPanel {
     }
 
     private void editAccount() {
-        var a = selected();
-        if (a == null) return;
+        sunrise.dental.clinic.service.AccountService.Account a = selected();
+        if (a == null) {
+            return;
+        }
         javax.swing.JTextField name = new javax.swing.JTextField(a.getFullName());
         javax.swing.JComboBox<String> role =
                 new javax.swing.JComboBox<>(new String[] {"Receptionist", "Dentist", "Cashier"});
@@ -357,7 +383,9 @@ public class UserManagementPanel extends javax.swing.JPanel {
                         new Object[] {"Staff name:", name, "Role:", role},
                         "Edit account",
                         javax.swing.JOptionPane.OK_CANCEL_OPTION)
-                != javax.swing.JOptionPane.OK_OPTION) return;
+                != javax.swing.JOptionPane.OK_OPTION) {
+            return;
+        }
         try {
             sunrise.dental.clinic.service.AccountService.getInstance()
                     .updateAccount(a, name.getText(), role.getSelectedItem().toString());
@@ -393,6 +421,7 @@ public class UserManagementPanel extends javax.swing.JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addButton,
+            setupButton,
             clearButton,
             deleteButton,
             editButton,

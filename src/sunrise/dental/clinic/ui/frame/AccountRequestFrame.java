@@ -1,4 +1,4 @@
-package sunrise.dental.clinic.ui;
+package sunrise.dental.clinic.ui.frame;
 
 import java.awt.Color;
 

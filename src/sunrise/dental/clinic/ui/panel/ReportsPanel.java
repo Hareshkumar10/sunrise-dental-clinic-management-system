@@ -1,6 +1,7 @@
 package sunrise.dental.clinic.ui.panel;
 
 import java.awt.*;
+import sunrise.dental.clinic.ui.components.DatePickerField;
 
 /** Operational and financial reports page design. */
 public class ReportsPanel extends javax.swing.JPanel {
@@ -10,18 +11,11 @@ public class ReportsPanel extends javax.swing.JPanel {
     public ReportsPanel() {
         initComponents();
         setPreferredSize(sunrise.dental.clinic.ui.theme.UiConstants.PAGE_SIZE);
-        fromField.setText(java.time.LocalDate.now().withDayOfMonth(1).toString());
-        toField.setText(java.time.LocalDate.now().toString());
+        fromField.setDate(java.time.LocalDate.now().withDayOfMonth(1));
+        toField.setDate(java.time.LocalDate.now());
         generateButton.addActionListener(e -> generateReport());
         printButton.addActionListener(e -> printReport());
-        exportPdfButton.addActionListener(
-                e ->
-                        javax.swing.JOptionPane.showMessageDialog(
-                                this,
-                                "Use Print and select Microsoft Print to PDF to save this report as"
-                                    + " a PDF.",
-                                "Export report",
-                                javax.swing.JOptionPane.INFORMATION_MESSAGE));
+        exportPdfButton.addActionListener(e -> exportPdf());
         generateReport();
     }
 
@@ -33,8 +27,8 @@ public class ReportsPanel extends javax.swing.JPanel {
                 new javax.swing.JLabel(
                         "Review clinic activity and export decision-support summaries");
         filtersPanel = new javax.swing.JPanel();
-        fromField = new javax.swing.JTextField("2026-08-01");
-        toField = new javax.swing.JTextField("2026-08-22");
+        fromField = new DatePickerField();
+        toField = new DatePickerField();
         reportComboBox =
                 new javax.swing.JComboBox<>(
                         new String[] {
@@ -202,31 +196,41 @@ public class ReportsPanel extends javax.swing.JPanel {
 
     private void generateReport() {
         try {
-            java.time.LocalDate from = java.time.LocalDate.parse(fromField.getText().trim()),
-                    to = java.time.LocalDate.parse(toField.getText().trim());
-            if (from.isAfter(to)) throw new IllegalArgumentException();
+            java.time.LocalDate from = fromField.getDate();
+            java.time.LocalDate to = toField.getDate();
+            if (from == null || to == null) {
+                throw new IllegalArgumentException("Select both report dates.");
+            }
+            if (from.isAfter(to)) {
+                throw new IllegalArgumentException("From date cannot be after To date.");
+            }
             sunrise.dental.clinic.service.ReportService.Report report =
                     reportService.generate(reportComboBox.getSelectedItem().toString(), from, to);
             reportTable.setModel(
-                    new javax.swing.table.DefaultTableModel(report.columns(), 0) {
+                    new javax.swing.table.DefaultTableModel(report.getColumns(), 0) {
                         public boolean isCellEditable(int r, int c) {
                             return false;
                         }
                     });
             javax.swing.table.DefaultTableModel model =
                     (javax.swing.table.DefaultTableModel) reportTable.getModel();
-            for (Object[] row : report.rows()) model.addRow(row);
-            previewTitle.setText(reportComboBox.getSelectedItem() + " • " + from + " to " + to);
+            for (Object[] row : report.getRows()) {
+                model.addRow(row);
+            }
+            previewTitle.setText(report.getRows().isEmpty() ? "No report results for this period"
+                    : reportComboBox.getSelectedItem() + " • " + from + " to " + to);
+            printButton.setEnabled(!report.getRows().isEmpty());
+            exportPdfButton.setEnabled(!report.getRows().isEmpty());
             fromField.setBorder(javax.swing.UIManager.getBorder("TextField.border"));
             toField.setBorder(javax.swing.UIManager.getBorder("TextField.border"));
-        } catch (java.time.format.DateTimeParseException | IllegalArgumentException ex) {
+        } catch (IllegalArgumentException ex) {
             fromField.setBorder(
                     javax.swing.BorderFactory.createLineBorder(new Color(196, 55, 55), 2));
             toField.setBorder(
                     javax.swing.BorderFactory.createLineBorder(new Color(196, 55, 55), 2));
             javax.swing.JOptionPane.showMessageDialog(
                     this,
-                    "Use YYYY-MM-DD and ensure the From date is not after the To date.",
+                    ex.getMessage(),
                     "Invalid report period",
                     javax.swing.JOptionPane.WARNING_MESSAGE);
         } catch (java.sql.SQLException ex) {
@@ -253,10 +257,36 @@ public class ReportsPanel extends javax.swing.JPanel {
         }
     }
 
+    private void exportPdf() {
+        if (reportTable.getRowCount() == 0) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Generate a report with data first.",
+                    "Nothing to export", javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        javax.swing.JFileChooser chooser = new javax.swing.JFileChooser();
+        chooser.setDialogTitle("Save report PDF");
+        chooser.setSelectedFile(new java.io.File("sunrise-clinic-report.pdf"));
+        if (chooser.showSaveDialog(this) != javax.swing.JFileChooser.APPROVE_OPTION) return;
+        java.io.File selected = chooser.getSelectedFile();
+        if (!selected.getName().toLowerCase().endsWith(".pdf"))
+            selected = new java.io.File(selected.getParentFile(), selected.getName() + ".pdf");
+        try {
+            sunrise.dental.clinic.ui.util.SimplePdfExporter.export(
+                    selected.toPath(), previewTitle.getText(), reportTable);
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Report exported successfully to:\n" + selected.getAbsolutePath(),
+                    "PDF exported", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+        } catch (java.io.IOException exception) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "The PDF could not be saved. " + exception.getMessage(),
+                    "PDF export failed", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton exportPdfButton, generateButton, printButton;
     private javax.swing.JPanel filtersPanel, headerPanel, previewPanel;
-    private javax.swing.JTextField fromField, toField;
+    private DatePickerField fromField, toField;
     private javax.swing.JComboBox<String> reportComboBox;
     private javax.swing.JTable reportTable;
     private javax.swing.JScrollPane scrollPane;

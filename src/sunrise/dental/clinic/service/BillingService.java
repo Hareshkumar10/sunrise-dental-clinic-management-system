@@ -3,6 +3,7 @@ package sunrise.dental.clinic.service;
 import sunrise.dental.clinic.dao.BillingDao;
 import sunrise.dental.clinic.dao.BillingDao.BillableAppointment;
 import sunrise.dental.clinic.dao.BillingDao.BillingSummary;
+import sunrise.dental.clinic.dao.BillingDao.PaymentRow;
 import sunrise.dental.clinic.model.Bill;
 
 import java.math.BigDecimal;
@@ -40,6 +41,7 @@ public final class BillingService {
             BigDecimal consultation,
             BigDecimal discount)
             throws SQLException {
+        AccessControl.requireRole("Administrator", "Receptionist", "Cashier");
         if (appointment == null) throw new IllegalArgumentException("Select an appointment.");
         treatment = money(treatment, "Treatment charge");
         consultation = money(consultation, "Consultation fee");
@@ -67,6 +69,7 @@ public final class BillingService {
 
     public String recordPayment(Bill bill, BigDecimal amount, String method, String reference)
             throws SQLException {
+        AccessControl.requireRole("Administrator", "Receptionist", "Cashier");
         if (bill == null) throw new IllegalArgumentException("Select an invoice.");
         amount = money(amount, "Payment amount");
         if (amount.compareTo(BigDecimal.ZERO) <= 0)
@@ -91,6 +94,7 @@ public final class BillingService {
     }
 
     public void cancelInvoice(Bill bill) throws SQLException {
+        AccessControl.requireRole("Administrator", "Receptionist", "Cashier");
         if (bill == null) throw new IllegalArgumentException("Select an invoice.");
         billingDao.cancelUnpaidInvoice(bill.id());
         AuditService.getInstance()
@@ -99,6 +103,12 @@ public final class BillingService {
                         "INVOICE",
                         bill.billNumber(),
                         "Voided unpaid invoice for " + bill.patientName());
+    }
+
+    public List<PaymentRow> getPaymentHistory(Bill bill) throws SQLException {
+        AccessControl.requireRole("Administrator", "Receptionist", "Cashier");
+        if (bill == null) throw new IllegalArgumentException("Select an invoice.");
+        return billingDao.findPayments(bill.id());
     }
 
     private BigDecimal money(BigDecimal value, String field) {

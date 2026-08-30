@@ -6,14 +6,34 @@ import java.sql.*;
 import java.util.*;
 
 public final class AccountRequestDao {
-    public record AccountRequest(
-            long id,
-            String fullName,
-            String username,
-            String email,
-            String passwordHash,
-            String requestedRoleCode,
-            String status) {}
+    public static class AccountRequest {
+        private final long id;
+        private final String fullName;
+        private final String username;
+        private final String email;
+        private final String passwordHash;
+        private final String requestedRoleCode;
+        private final String status;
+
+        public AccountRequest(long id, String fullName, String username, String email,
+                String passwordHash, String requestedRoleCode, String status) {
+            this.id = id;
+            this.fullName = fullName;
+            this.username = username;
+            this.email = email;
+            this.passwordHash = passwordHash;
+            this.requestedRoleCode = requestedRoleCode;
+            this.status = status;
+        }
+
+        public long id() { return id; }
+        public String fullName() { return fullName; }
+        public String username() { return username; }
+        public String email() { return email; }
+        public String passwordHash() { return passwordHash; }
+        public String requestedRoleCode() { return requestedRoleCode; }
+        public String status() { return status; }
+    }
 
     public boolean usernameOrEmailExists(String username, String email) throws SQLException {
         String sql =

@@ -40,6 +40,7 @@ public class BillingPanel extends javax.swing.JPanel {
         deleteButton.addActionListener(e -> cancelInvoice());
         viewButton.addActionListener(e -> viewInvoice());
         receiptButton.addActionListener(e -> printReceipt());
+        historyButton.addActionListener(e -> showPaymentHistory());
         invoicesTable.getSelectionModel().addListSelectionListener(e -> updateActions());
         loadBills();
     }
@@ -67,6 +68,7 @@ public class BillingPanel extends javax.swing.JPanel {
         paymentButton = new javax.swing.JButton();
         receiptButton = new javax.swing.JButton();
         deleteButton = new javax.swing.JButton();
+        historyButton = new javax.swing.JButton();
         setBackground(new Color(242, 246, 245));
         setMinimumSize(new Dimension(820, 600));
         headerPanel.setBackground(Color.WHITE);
@@ -147,6 +149,7 @@ public class BillingPanel extends javax.swing.JPanel {
         secondary(viewButton, "View invoice");
         primary(paymentButton, "Record payment");
         secondary(receiptButton, "Print receipt");
+        secondary(historyButton, "Payments");
         javax.swing.GroupLayout r = new javax.swing.GroupLayout(recordsPanel);
         recordsPanel.setLayout(r);
         r.setHorizontalGroup(
@@ -175,8 +178,10 @@ public class BillingPanel extends javax.swing.JPanel {
                                         .addGroup(
                                                 javax.swing.GroupLayout.Alignment.TRAILING,
                                                 r.createSequentialGroup()
-                                                        .addGap(0, 0, Short.MAX_VALUE)
-                                                        .addComponent(deleteButton, 120, 120, 120)
+                                                         .addGap(0, 0, Short.MAX_VALUE)
+                                                         .addComponent(historyButton, 95, 95, 95)
+                                                         .addGap(10)
+                                                         .addComponent(deleteButton, 120, 120, 120)
                                                         .addGap(10)
                                                         .addComponent(viewButton, 110, 110, 110)
                                                         .addGap(10)
@@ -201,7 +206,8 @@ public class BillingPanel extends javax.swing.JPanel {
                         .addGap(14)
                         .addGroup(
                                 r.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                        .addComponent(deleteButton, 36, 36, 36)
+                                         .addComponent(deleteButton, 36, 36, 36)
+                                        .addComponent(historyButton, 36, 36, 36)
                                         .addComponent(viewButton, 36, 36, 36)
                                         .addComponent(receiptButton, 36, 36, 36)
                                         .addComponent(paymentButton, 36, 36, 36))
@@ -277,6 +283,7 @@ public class BillingPanel extends javax.swing.JPanel {
     }
 
     private void loadBills() {
+        recordsLabel.setText("Loading invoices...");
         try {
             String status =
                     statusComboBox.getSelectedIndex() == 0
@@ -299,8 +306,11 @@ public class BillingPanel extends javax.swing.JPanel {
             outstandingValue.setText(money(s.outstanding()));
             paidValue.setText(money(s.collectedToday()));
             invoiceValue.setText(Long.toString(s.invoiceCountToday()));
+            recordsLabel.setText(displayedBills.isEmpty()
+                    ? "No invoices found" : displayedBills.size() + " invoice record(s)");
             updateActions();
         } catch (SQLException | IllegalArgumentException e) {
+            recordsLabel.setText("Invoices could not be loaded");
             JOptionPane.showMessageDialog(
                     this,
                     "Billing records could not be loaded. " + e.getMessage(),
@@ -404,6 +414,35 @@ public class BillingPanel extends javax.swing.JPanel {
         }
     }
 
+    private void showPaymentHistory() {
+        Bill bill = selectedBill();
+        if (bill == null) return;
+        try {
+            java.util.List<sunrise.dental.clinic.dao.BillingDao.PaymentRow> payments =
+                    billingService.getPaymentHistory(bill);
+            javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(
+                    new String[] {"Receipt", "Amount", "Method", "Reference", "Paid at"}, 0) {
+                @Override public boolean isCellEditable(int row, int column) { return false; }
+            };
+            for (sunrise.dental.clinic.dao.BillingDao.PaymentRow payment : payments) {
+                model.addRow(new Object[] {payment.receiptNumber(), "LKR " + payment.amount(),
+                        display(payment.method()),
+                        payment.reference() == null ? "—" : payment.reference(),
+                        payment.paidAt()});
+            }
+            JTable table = new JTable(model);
+            table.setRowHeight(28);
+            javax.swing.JScrollPane pane = new javax.swing.JScrollPane(table);
+            pane.setPreferredSize(new java.awt.Dimension(680, 280));
+            JOptionPane.showMessageDialog(this,
+                    payments.isEmpty() ? "No payments have been recorded for this invoice." : pane,
+                    "Payment history - " + bill.billNumber(), JOptionPane.INFORMATION_MESSAGE);
+        } catch (SQLException | IllegalArgumentException | IllegalStateException exception) {
+            JOptionPane.showMessageDialog(this, exception.getMessage(),
+                    "Payment history unavailable", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
     private void updateActions() {
         boolean selected = invoicesTable != null && invoicesTable.getSelectedRow() >= 0;
         if (viewButton != null) {
@@ -411,6 +450,7 @@ public class BillingPanel extends javax.swing.JPanel {
             paymentButton.setEnabled(selected);
             receiptButton.setEnabled(selected);
             deleteButton.setEnabled(selected);
+            historyButton.setEnabled(selected);
         }
     }
 
@@ -427,6 +467,7 @@ public class BillingPanel extends javax.swing.JPanel {
     private javax.swing.JButton clearButton,
             createInvoiceButton,
             deleteButton,
+            historyButton,
             paymentButton,
             receiptButton,
             searchButton,

@@ -6,11 +6,12 @@ import sunrise.dental.clinic.model.Appointment;
 import sunrise.dental.clinic.model.Patient;
 import sunrise.dental.clinic.service.AppointmentService;
 import sunrise.dental.clinic.service.PatientService;
+import sunrise.dental.clinic.ui.components.DatePickerField;
+import sunrise.dental.clinic.ui.components.TimePickerField;
 
 import java.awt.*;
 import java.sql.SQLException;
 import java.time.*;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 
 import javax.swing.*;
@@ -18,7 +19,18 @@ import javax.swing.*;
 /** Creates and reschedules appointments after checking dentist availability. */
 public final class AppointmentDialog extends JDialog {
 
-    private record PatientOption(long id, String text) {
+    private static class PatientOption {
+        private final long id;
+        private final String text;
+
+        PatientOption(long id, String text) {
+            this.id = id;
+            this.text = text;
+        }
+
+        public long id() { return id; }
+        public String text() { return text; }
+
         @Override
         public String toString() {
             return text;
@@ -31,8 +43,8 @@ public final class AppointmentDialog extends JDialog {
     private final JComboBox<PatientOption> patientCombo = new JComboBox<>();
     private final JComboBox<DentistOption> dentistCombo = new JComboBox<>();
     private final JComboBox<TreatmentOption> treatmentCombo = new JComboBox<>();
-    private final JTextField dateField = new JTextField();
-    private final JTextField timeField = new JTextField("09:00");
+    private final DatePickerField dateField = new DatePickerField();
+    private final TimePickerField timeField = new TimePickerField();
     private final JTextArea reasonArea = new JTextArea(4, 20);
     private final JLabel availabilityLabel =
             new JLabel("Select the details, then check availability.");
@@ -95,7 +107,7 @@ public final class AppointmentDialog extends JDialog {
         panel.setBorder(BorderFactory.createEmptyBorder(18, 25, 18, 25));
         addWide(panel, 0, "Patient *", patientCombo);
         addPair(panel, 2, "Dentist *", dentistCombo, "Treatment *", treatmentCombo);
-        addPair(panel, 4, "Date (YYYY-MM-DD) *", dateField, "Start time (HH:mm) *", timeField);
+        addPair(panel, 4, "Appointment date *", dateField, "Start time *", timeField);
 
         GridBagConstraints label = constraints(0, 6);
         label.gridwidth = 2;
@@ -163,7 +175,7 @@ public final class AppointmentDialog extends JDialog {
             for (TreatmentOption treatment : appointmentService.getTreatments())
                 treatmentCombo.addItem(treatment);
             if (existingAppointment == null)
-                dateField.setText(LocalDate.now().plusDays(1).toString());
+                dateField.setDate(LocalDate.now().plusDays(1));
             else populateExisting();
             saveButton.setEnabled(true);
         } catch (SQLException exception) {
@@ -175,8 +187,8 @@ public final class AppointmentDialog extends JDialog {
         selectPatient(existingAppointment.patientId());
         selectDentist(existingAppointment.dentistId());
         selectTreatment(existingAppointment.treatmentId());
-        dateField.setText(existingAppointment.scheduledStart().toLocalDate().toString());
-        timeField.setText(existingAppointment.scheduledStart().toLocalTime().toString());
+        dateField.setDate(existingAppointment.scheduledStart().toLocalDate());
+        timeField.setTime(existingAppointment.scheduledStart().toLocalTime());
         reasonArea.setText(
                 existingAppointment.reason() == null ? "" : existingAppointment.reason());
     }
@@ -196,9 +208,6 @@ public final class AppointmentDialog extends JDialog {
                             : "Unavailable — choose another dentist or time.");
             availabilityLabel.setForeground(
                     available ? new Color(34, 120, 78) : new Color(178, 50, 50));
-        } catch (DateTimeParseException exception) {
-            availabilityLabel.setText("Use YYYY-MM-DD for date and HH:mm for time.");
-            availabilityLabel.setForeground(new Color(178, 50, 50));
         } catch (IllegalArgumentException | SQLException exception) {
             availabilityLabel.setText(exception.getMessage());
             availabilityLabel.setForeground(new Color(178, 50, 50));
@@ -217,8 +226,6 @@ public final class AppointmentDialog extends JDialog {
                     "Appointment saved",
                     JOptionPane.INFORMATION_MESSAGE);
             dispose();
-        } catch (DateTimeParseException exception) {
-            errorLabel.setText("Use YYYY-MM-DD for date and HH:mm for time.");
         } catch (IllegalArgumentException | SQLException exception) {
             errorLabel.setText(exception.getMessage());
         } finally {
@@ -233,10 +240,10 @@ public final class AppointmentDialog extends JDialog {
         if (patient == null) throw new IllegalArgumentException("Select a patient.");
         if (dentist == null) throw new IllegalArgumentException("Select a dentist.");
         if (treatment == null) throw new IllegalArgumentException("Select a treatment.");
-        LocalDateTime start =
-                LocalDateTime.of(
-                        LocalDate.parse(dateField.getText().trim()),
-                        LocalTime.parse(timeField.getText().trim()));
+        if (dateField.getDate() == null) {
+            throw new IllegalArgumentException("Select an appointment date.");
+        }
+        LocalDateTime start = LocalDateTime.of(dateField.getDate(), timeField.getTime());
         LocalDateTime end = start.plusMinutes(treatment.estimatedMinutes());
         return new Appointment(
                 existingAppointment == null ? 0 : existingAppointment.id(),
@@ -315,5 +322,16 @@ public final class AppointmentDialog extends JDialog {
         if (id == null) return;
         for (int i = 0; i < treatmentCombo.getItemCount(); i++)
             if (treatmentCombo.getItemAt(i).id() == id) treatmentCombo.setSelectedIndex(i);
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(
+                () -> {
+                    JFrame previewFrame = new JFrame("Appointment design preview");
+                    previewFrame.setSize(300, 180);
+                    previewFrame.setLocationRelativeTo(null);
+                    previewFrame.setVisible(true);
+                    new AppointmentDialog(previewFrame, false).setVisible(true);
+                });
     }
 }

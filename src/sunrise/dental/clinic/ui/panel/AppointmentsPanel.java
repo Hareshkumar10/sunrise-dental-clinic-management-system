@@ -3,6 +3,7 @@ package sunrise.dental.clinic.ui.panel;
 import sunrise.dental.clinic.dao.AppointmentDao.DentistOption;
 import sunrise.dental.clinic.model.Appointment;
 import sunrise.dental.clinic.service.AppointmentService;
+import sunrise.dental.clinic.ui.components.DatePickerField;
 import sunrise.dental.clinic.ui.dialog.AppointmentDialog;
 
 import java.awt.Color;
@@ -33,7 +34,8 @@ public class AppointmentsPanel extends javax.swing.JPanel {
         checkInButton.setVisible(canManageAppointments);
         rescheduleButton.setVisible(canManageAppointments);
         cancelButton.setVisible(canManageAppointments);
-        dateField.setText(LocalDate.now().toString());
+        statusButton.setVisible(canUpdateVisitStatus());
+        dateField.setDate(LocalDate.now());
         addButton.addActionListener(e -> openAppointmentDialog(null));
         rescheduleButton.addActionListener(
                 e -> {
@@ -45,6 +47,8 @@ public class AppointmentsPanel extends javax.swing.JPanel {
         checkInButton.addActionListener(e -> checkInSelected());
         applyButton.addActionListener(e -> applyFilters());
         printButton.addActionListener(e -> printSchedule());
+        detailsButton.addActionListener(e -> showDetails());
+        statusButton.addActionListener(e -> changeVisitStatus());
         appointmentsTable.getSelectionModel().addListSelectionListener(e -> updateActionState());
         loadDentistsAndSchedule();
     }
@@ -58,7 +62,7 @@ public class AppointmentsPanel extends javax.swing.JPanel {
         addButton = new javax.swing.JButton();
         filtersPanel = new javax.swing.JPanel();
         dateLabel = new javax.swing.JLabel();
-        dateField = new javax.swing.JTextField();
+        dateField = new DatePickerField();
         dentistLabel = new javax.swing.JLabel();
         dentistComboBox = new javax.swing.JComboBox<>();
         statusLabel = new javax.swing.JLabel();
@@ -74,6 +78,8 @@ public class AppointmentsPanel extends javax.swing.JPanel {
         rescheduleButton = new javax.swing.JButton();
         cancelButton = new javax.swing.JButton();
         printButton = new javax.swing.JButton();
+        detailsButton = new javax.swing.JButton();
+        statusButton = new javax.swing.JButton();
 
         setBackground(new Color(242, 246, 245));
         setMinimumSize(new java.awt.Dimension(820, 600));
@@ -195,6 +201,8 @@ public class AppointmentsPanel extends javax.swing.JPanel {
         styleSecondary(rescheduleButton, "Reschedule");
         styleSecondary(cancelButton, "Cancel");
         styleSecondary(printButton, "Print schedule");
+        styleSecondary(detailsButton, "View details");
+        styleSecondary(statusButton, "Set status");
         rescheduleButton.setToolTipText("Update or reschedule the selected appointment");
         cancelButton.setToolTipText(
                 "Cancel/delete the selected appointment while retaining audit history");
@@ -215,8 +223,12 @@ public class AppointmentsPanel extends javax.swing.JPanel {
                                         .addGroup(
                                                 javax.swing.GroupLayout.Alignment.TRAILING,
                                                 s.createSequentialGroup()
-                                                        .addGap(0, 0, Short.MAX_VALUE)
-                                                        .addComponent(printButton, 120, 120, 120)
+                                                         .addGap(0, 0, Short.MAX_VALUE)
+                                                         .addComponent(detailsButton, 105, 105, 105)
+                                                         .addGap(10)
+                                                         .addComponent(statusButton, 100, 100, 100)
+                                                         .addGap(10)
+                                                         .addComponent(printButton, 120, 120, 120)
                                                         .addGap(10)
                                                         .addComponent(cancelButton, 95, 95, 95)
                                                         .addGap(10)
@@ -238,7 +250,9 @@ public class AppointmentsPanel extends javax.swing.JPanel {
                         .addGap(14)
                         .addGroup(
                                 s.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                        .addComponent(printButton, 36, 36, 36)
+                                         .addComponent(printButton, 36, 36, 36)
+                                        .addComponent(detailsButton, 36, 36, 36)
+                                        .addComponent(statusButton, 36, 36, 36)
                                         .addComponent(cancelButton, 36, 36, 36)
                                         .addComponent(rescheduleButton, 36, 36, 36)
                                         .addComponent(checkInButton, 36, 36, 36))
@@ -306,7 +320,10 @@ public class AppointmentsPanel extends javax.swing.JPanel {
 
     private void applyFilters() {
         try {
-            LocalDate date = LocalDate.parse(dateField.getText().trim());
+            LocalDate date = dateField.getDate();
+            if (date == null) {
+                throw new IllegalArgumentException("Select a schedule date.");
+            }
             dateField.setBorder(javax.swing.UIManager.getBorder("TextField.border"));
             long dentistId =
                     dentistComboBox.getSelectedIndex() <= 0
@@ -321,12 +338,12 @@ public class AppointmentsPanel extends javax.swing.JPanel {
                                     .toUpperCase()
                                     .replace(' ', '_');
             loadAppointments(date, dentistId, status);
-        } catch (java.time.format.DateTimeParseException exception) {
+        } catch (IllegalArgumentException exception) {
             dateField.setBorder(
                     javax.swing.BorderFactory.createLineBorder(new Color(196, 55, 55), 2));
             JOptionPane.showMessageDialog(
                     this,
-                    "Enter the schedule date as YYYY-MM-DD.",
+                    exception.getMessage(),
                     "Invalid date",
                     JOptionPane.WARNING_MESSAGE);
         }
@@ -368,8 +385,8 @@ public class AppointmentsPanel extends javax.swing.JPanel {
                         displayStatus(appointment.status())
                     });
         }
-        countLabel.setText(
-                displayedAppointments.size()
+        countLabel.setText(displayedAppointments.isEmpty() ? "No appointments found"
+                : displayedAppointments.size()
                         + (displayedAppointments.size() == 1 ? " appointment" : " appointments"));
         updateActionState();
     }
@@ -456,10 +473,50 @@ public class AppointmentsPanel extends javax.swing.JPanel {
     }
 
     private void clearFilters() {
-        dateField.setText(LocalDate.now().toString());
+        dateField.setDate(LocalDate.now());
         dentistComboBox.setSelectedIndex(0);
         statusComboBox.setSelectedIndex(0);
         applyFilters();
+    }
+
+    private void showDetails() {
+        Appointment appointment = selectedAppointment();
+        if (appointment == null) return;
+        String details = "Appointment: " + appointment.appointmentNumber()
+                + "\nPatient: " + appointment.patientName()
+                + " (" + appointment.patientNumber() + ")"
+                + "\nDentist: " + appointment.dentistName()
+                + "\nTreatment: " + appointment.treatmentName()
+                + "\nStart: " + appointment.scheduledStart()
+                + "\nEnd: " + appointment.scheduledEnd()
+                + "\nStatus: " + displayStatus(appointment.status())
+                + "\nReason: " + (appointment.reason() == null ? "—" : appointment.reason());
+        JOptionPane.showMessageDialog(this, details, "Appointment details",
+                JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void changeVisitStatus() {
+        Appointment appointment = selectedAppointment();
+        if (appointment == null) return;
+        String[] choices = {"Completed", "No show"};
+        String choice = (String) JOptionPane.showInputDialog(this,
+                "Select the new visit status:", "Change appointment status",
+                JOptionPane.QUESTION_MESSAGE, null, choices, choices[0]);
+        if (choice == null) return;
+        if (!sunrise.dental.clinic.ui.util.UiActions.confirm(this,
+                "Change appointment status?",
+                appointment.appointmentNumber() + " will be marked as " + choice + ".",
+                "Change status")) return;
+        try {
+            appointmentService.changeVisitStatus(appointment,
+                    "No show".equals(choice) ? "NO_SHOW" : "COMPLETED");
+            JOptionPane.showMessageDialog(this, "Appointment status changed successfully.",
+                    "Status changed", JOptionPane.INFORMATION_MESSAGE);
+            applyFilters();
+        } catch (SQLException | IllegalArgumentException | IllegalStateException exception) {
+            JOptionPane.showMessageDialog(this, exception.getMessage(),
+                    "Status not changed", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void printSchedule() {
@@ -485,12 +542,21 @@ public class AppointmentsPanel extends javax.swing.JPanel {
             checkInButton.setEnabled(selected && canManageAppointments);
             rescheduleButton.setEnabled(selected && canManageAppointments);
             cancelButton.setEnabled(selected && canManageAppointments);
+            detailsButton.setEnabled(selected);
+            statusButton.setEnabled(selected && canUpdateVisitStatus());
         }
     }
 
     private boolean canManageAppointments() {
         String role = sunrise.dental.clinic.service.SessionContext.getRole();
         return "Administrator".equalsIgnoreCase(role) || "Receptionist".equalsIgnoreCase(role);
+    }
+
+    private boolean canUpdateVisitStatus() {
+        String role = sunrise.dental.clinic.service.SessionContext.getRole();
+        return "Administrator".equalsIgnoreCase(role)
+                || "Receptionist".equalsIgnoreCase(role)
+                || "Dentist".equalsIgnoreCase(role);
     }
 
     private void showAccessDenied() {
@@ -519,9 +585,11 @@ public class AppointmentsPanel extends javax.swing.JPanel {
             applyButton,
             cancelButton,
             checkInButton,
-            clearButton,
-            printButton,
-            rescheduleButton;
+             clearButton,
+            detailsButton,
+             printButton,
+            rescheduleButton,
+            statusButton;
     private javax.swing.JTable appointmentsTable;
     private javax.swing.JLabel countLabel,
             dateLabel,
@@ -530,7 +598,7 @@ public class AppointmentsPanel extends javax.swing.JPanel {
             statusLabel,
             subtitleLabel,
             titleLabel;
-    private javax.swing.JTextField dateField;
+    private DatePickerField dateField;
     private javax.swing.JComboBox<String> dentistComboBox, statusComboBox;
     private javax.swing.JPanel filtersPanel, headerPanel, schedulePanel;
     private javax.swing.JScrollPane tableScrollPane;

@@ -13,14 +13,39 @@ import java.util.Optional;
 /** Provides appointment scheduling and status database operations. */
 public final class AppointmentDao {
 
-    public record DentistOption(long id, String name) {
+    public static class DentistOption {
+        private final long id;
+        private final String name;
+
+        public DentistOption(long id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        public long id() { return id; }
+        public String name() { return name; }
+
         @Override
         public String toString() {
             return name;
         }
     }
 
-    public record TreatmentOption(long id, String name, int estimatedMinutes) {
+    public static class TreatmentOption {
+        private final long id;
+        private final String name;
+        private final int estimatedMinutes;
+
+        public TreatmentOption(long id, String name, int estimatedMinutes) {
+            this.id = id;
+            this.name = name;
+            this.estimatedMinutes = estimatedMinutes;
+        }
+
+        public long id() { return id; }
+        public String name() { return name; }
+        public int estimatedMinutes() { return estimatedMinutes; }
+
         @Override
         public String toString() {
             return name;
@@ -78,6 +103,21 @@ public final class AppointmentDao {
         }
     }
 
+    public List<Appointment> findByPatientId(long patientId) throws SQLException {
+        String sql = SELECT_APPOINTMENT + " WHERE a.patient_id = ? ORDER BY a.scheduled_start DESC";
+        try (Connection connection = DatabaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, patientId);
+            try (ResultSet result = statement.executeQuery()) {
+                List<Appointment> appointments = new ArrayList<>();
+                while (result.next()) {
+                    appointments.add(map(result));
+                }
+                return appointments;
+            }
+        }
+    }
+
     public List<DentistOption> findActiveDentists() throws SQLException {
         String sql =
                 "SELECT dentist_id, full_name FROM dentists WHERE active = TRUE ORDER BY full_name";
@@ -88,6 +128,17 @@ public final class AppointmentDao {
             while (result.next())
                 dentists.add(new DentistOption(result.getLong(1), result.getString(2)));
             return dentists;
+        }
+    }
+
+    public long findDentistIdByUser(long userId) throws SQLException {
+        String sql = "SELECT dentist_id FROM dentists WHERE user_id=? AND active=TRUE";
+        try (Connection connection = DatabaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, userId);
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next() ? result.getLong(1) : -1;
+            }
         }
     }
 
@@ -225,7 +276,7 @@ public final class AppointmentDao {
     private String nextNumber(Connection connection) throws SQLException {
         String sql =
                 "SELECT COALESCE(MAX(CAST(SUBSTRING(appointment_number, 5) AS UNSIGNED)), 0) + 1"
-                    + " FROM appointments";
+                        + " FROM appointments";
         try (Statement statement = connection.createStatement();
                 ResultSet result = statement.executeQuery(sql)) {
             result.next();
