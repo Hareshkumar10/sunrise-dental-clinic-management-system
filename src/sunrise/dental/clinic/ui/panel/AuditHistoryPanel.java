@@ -38,59 +38,12 @@ public final class AuditHistoryPanel extends JPanel {
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final AuditService auditService = AuditService.getInstance();
-    private final DatePickerField fromDateField = new DatePickerField();
-    private final DatePickerField toDateField = new DatePickerField();
-    private final JTextField usernameField = new JTextField();
-    private final JComboBox<String> actionCombo =
-            new JComboBox<>(
-                    new String[] {
-                        "All actions",
-                        "LOGIN_SUCCESS",
-                        "LOGIN_FAILED",
-                        "LOGOUT",
-                        "ACCOUNT_REQUEST",
-                        "CREATE",
-                        "UPDATE",
-                        "ARCHIVE",
-                        "RESCHEDULE",
-                        "STATUS_CHANGE",
-                        "CANCEL",
-                        "SAVE_DRAFT",
-                        "COMPLETE",
-                        "AMEND",
-                        "PAYMENT",
-                        "VOID",
-                        "APPROVE",
-                        "REJECT",
-                        "PASSWORD_RESET"
-                    });
-    private final JComboBox<String> entityCombo =
-            new JComboBox<>(
-                    new String[] {
-                        "All entities",
-                        "USER_ACCOUNT",
-                        "USER_SESSION",
-                        "ACCOUNT_REQUEST",
-                        "PATIENT",
-                        "APPOINTMENT",
-                        "CLINICAL_RECORD",
-                        "INVOICE"
-                    });
-    private final JTable auditTable = new JTable();
-    private final JLabel countLabel = new JLabel("0 entries");
-    private final JButton applyButton = new JButton("Apply filters");
-    private final JButton clearButton = new JButton("Clear");
-    private final JButton detailsButton = new JButton("View details");
-    private final JButton printButton = new JButton("Print history");
 
     private List<AuditLog> displayedEntries = new ArrayList<>();
 
     public AuditHistoryPanel() {
-        setLayout(new BorderLayout());
-        setBackground(new Color(242, 246, 245));
-        setPreferredSize(sunrise.dental.clinic.ui.theme.UiConstants.PAGE_SIZE);
-        add(createHeader(), BorderLayout.NORTH);
-        add(createContent(), BorderLayout.CENTER);
+        initComponents();
+        configurePanel();
         configureActions();
         clearFilters();
     }
@@ -99,100 +52,36 @@ public final class AuditHistoryPanel extends JPanel {
         loadEntries();
     }
 
-    private JPanel createHeader() {
-        JPanel header = new JPanel();
-        header.setLayout(new javax.swing.BoxLayout(header, javax.swing.BoxLayout.Y_AXIS));
-        header.setBackground(Color.WHITE);
-        header.setBorder(BorderFactory.createEmptyBorder(18, 28, 18, 28));
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        headerPanel=new JPanel(); titleLabel=new JLabel(); subtitleLabel=new JLabel(); contentPanel=new JPanel();
+        filtersPanel=new JPanel(); fromLabel=new JLabel(); toLabel=new JLabel(); usernameLabel=new JLabel(); actionLabel=new JLabel(); entityLabel=new JLabel();
+        fromDateField=new DatePickerField(); toDateField=new DatePickerField(); usernameField=new JTextField(); actionCombo=new JComboBox<>(); entityCombo=new JComboBox<>();
+        filterButtonsPanel=new JPanel(); clearButton=new JButton(); applyButton=new JButton(); recordsPanel=new JPanel(); headingPanel=new JPanel();
+        recordsLabel=new JLabel(); countLabel=new JLabel(); tableScrollPane=new JScrollPane(); auditTable=new JTable(); actionsPanel=new JPanel(); printButton=new JButton(); detailsButton=new JButton();
+        setMinimumSize(new Dimension(820,600)); setLayout(new BorderLayout()); headerPanel.setLayout(new java.awt.GridLayout(2,1,0,5));
+        titleLabel.setText("Audit History"); headerPanel.add(titleLabel); subtitleLabel.setText("Review security, account and clinic record activity"); headerPanel.add(subtitleLabel); add(headerPanel,BorderLayout.NORTH);
+        contentPanel.setLayout(new BorderLayout(0,16)); filtersPanel.setLayout(new java.awt.GridLayout(2,5,8,6));
+        fromLabel.setText("From date"); filtersPanel.add(fromLabel); toLabel.setText("To date"); filtersPanel.add(toLabel); usernameLabel.setText("Username"); filtersPanel.add(usernameLabel);
+        actionLabel.setText("Action"); filtersPanel.add(actionLabel); entityLabel.setText("Entity"); filtersPanel.add(entityLabel); filtersPanel.add(fromDateField); filtersPanel.add(toDateField); filtersPanel.add(usernameField);
+        actionCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"All actions","LOGIN_SUCCESS","LOGIN_FAILED","LOGOUT","ACCOUNT_REQUEST","CREATE","UPDATE","ARCHIVE","RESCHEDULE","STATUS_CHANGE","CANCEL","SAVE_DRAFT","COMPLETE","AMEND","PAYMENT","VOID","APPROVE","REJECT","PASSWORD_RESET"})); filtersPanel.add(actionCombo);
+        entityCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"All entities","USER_ACCOUNT","USER_SESSION","ACCOUNT_REQUEST","PATIENT","APPOINTMENT","CLINICAL_RECORD","INVOICE"})); filtersPanel.add(entityCombo);
+        filterButtonsPanel.setLayout(new FlowLayout(FlowLayout.RIGHT,8,4)); clearButton.setText("Clear"); filterButtonsPanel.add(clearButton); applyButton.setText("Apply filters"); filterButtonsPanel.add(applyButton);
+        JPanel filterHolder=new JPanel(new BorderLayout()); filterHolder.add(filtersPanel,BorderLayout.CENTER); filterHolder.add(filterButtonsPanel,BorderLayout.SOUTH); contentPanel.add(filterHolder,BorderLayout.NORTH);
+        recordsPanel.setLayout(new BorderLayout(0,12)); headingPanel.setLayout(new FlowLayout(FlowLayout.LEFT,10,0)); recordsLabel.setText("Recorded activity"); headingPanel.add(recordsLabel); countLabel.setText("0 entries"); headingPanel.add(countLabel); recordsPanel.add(headingPanel,BorderLayout.NORTH);
+        auditTable.setModel(new DefaultTableModel(new Object[][]{},new String[]{"Date and time","Username","Action","Entity","Entity ID","Summary"}){public boolean isCellEditable(int r,int c){return false;}}); tableScrollPane.setViewportView(auditTable); recordsPanel.add(tableScrollPane,BorderLayout.CENTER);
+        actionsPanel.setLayout(new FlowLayout(FlowLayout.RIGHT,10,0)); printButton.setText("Print history"); actionsPanel.add(printButton); detailsButton.setText("View details"); actionsPanel.add(detailsButton); recordsPanel.add(actionsPanel,BorderLayout.SOUTH);
+        contentPanel.add(recordsPanel,BorderLayout.CENTER); add(contentPanel,BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
 
-        JLabel title = new JLabel("Audit History");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 27));
-        title.setForeground(new Color(16, 63, 70));
-        title.setAlignmentX(LEFT_ALIGNMENT);
-
-        JLabel subtitle = new JLabel("Review security, account and clinic record activity");
-        subtitle.setForeground(new Color(99, 111, 112));
-        subtitle.setAlignmentX(LEFT_ALIGNMENT);
-
-        header.add(title);
-        header.add(javax.swing.Box.createVerticalStrut(5));
-        header.add(subtitle);
-        return header;
-    }
-
-    private JPanel createContent() {
-        JPanel content = new JPanel(new BorderLayout(0, 16));
-        content.setOpaque(false);
-        content.setBorder(BorderFactory.createEmptyBorder(18, 26, 24, 26));
-        content.add(createFilters(), BorderLayout.NORTH);
-        content.add(createRecords(), BorderLayout.CENTER);
-        return content;
-    }
-
-    private JPanel createFilters() {
-        JPanel filters = new JPanel(new GridBagLayout());
-        filters.setBackground(Color.WHITE);
-        filters.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
-
-        addField(filters, 0, "From date", fromDateField, 130);
-        addField(filters, 1, "To date", toDateField, 130);
-        addField(filters, 2, "Username", usernameField, 135);
-        addField(filters, 3, "Action", actionCombo, 145);
-        addField(filters, 4, "Entity", entityCombo, 145);
-
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        buttons.setOpaque(false);
-        styleSecondary(clearButton);
-        stylePrimary(applyButton);
-        buttons.add(clearButton);
-        buttons.add(applyButton);
-        GridBagConstraints constraints = constraints(0, 2);
-        constraints.gridwidth = 5;
-        constraints.weightx = 1;
-        constraints.fill = GridBagConstraints.HORIZONTAL;
-        filters.add(buttons, constraints);
-        return filters;
-    }
-
-    private JPanel createRecords() {
-        JPanel records = new JPanel(new BorderLayout(0, 12));
-        records.setBackground(Color.WHITE);
-        records.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
-
-        JPanel heading = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        heading.setOpaque(false);
-        JLabel title = new JLabel("Recorded activity");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        title.setForeground(new Color(16, 63, 70));
-        countLabel.setForeground(new Color(99, 111, 112));
-        heading.add(title);
-        heading.add(countLabel);
-        records.add(heading, BorderLayout.NORTH);
-
-        auditTable.setModel(
-                new DefaultTableModel(
-                        new Object[][] {},
-                        new String[] {
-                            "Date and time", "Username", "Action", "Entity", "Entity ID", "Summary"
-                        }) {
-                    @Override
-                    public boolean isCellEditable(int row, int column) {
-                        return false;
-                    }
-                });
-        auditTable.setRowHeight(32);
-        auditTable.setSelectionBackground(new Color(214, 230, 228));
-        auditTable.setSelectionForeground(new Color(16, 63, 70));
-        records.add(new JScrollPane(auditTable), BorderLayout.CENTER);
-
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        actions.setOpaque(false);
-        styleSecondary(printButton);
-        stylePrimary(detailsButton);
-        actions.add(printButton);
-        actions.add(detailsButton);
-        records.add(actions, BorderLayout.SOUTH);
-        return records;
+    private void configurePanel() {
+        setBackground(new Color(242,246,245)); setPreferredSize(sunrise.dental.clinic.ui.theme.UiConstants.PAGE_SIZE);
+        headerPanel.setBackground(Color.WHITE); headerPanel.setBorder(BorderFactory.createEmptyBorder(18,28,18,28)); titleLabel.setFont(new Font("Segoe UI",Font.BOLD,27)); titleLabel.setForeground(new Color(16,63,70)); subtitleLabel.setForeground(new Color(99,111,112));
+        contentPanel.setOpaque(false); contentPanel.setBorder(BorderFactory.createEmptyBorder(18,26,24,26)); filtersPanel.setBackground(Color.WHITE); recordsPanel.setBackground(Color.WHITE); recordsPanel.setBorder(BorderFactory.createEmptyBorder(16,18,16,18));
+        recordsLabel.setFont(new Font("Segoe UI",Font.BOLD,18)); recordsLabel.setForeground(new Color(16,63,70)); countLabel.setForeground(new Color(99,111,112)); auditTable.setRowHeight(32); auditTable.setSelectionBackground(new Color(214,230,228));
+        for(JLabel l:new JLabel[]{fromLabel,toLabel,usernameLabel,actionLabel,entityLabel}){l.setFont(new Font("Segoe UI",Font.BOLD,12));l.setForeground(new Color(45,59,61));}
+        styleSecondary(clearButton); stylePrimary(applyButton); styleSecondary(printButton); stylePrimary(detailsButton);
     }
 
     private void configureActions() {
@@ -386,4 +275,17 @@ public final class AuditHistoryPanel extends JPanel {
         button.setForeground(new Color(16, 63, 70));
         button.setPreferredSize(new Dimension(110, 36));
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private JButton applyButton, clearButton, detailsButton, printButton;
+    private JComboBox<String> actionCombo, entityCombo;
+    private DatePickerField fromDateField, toDateField;
+    private JLabel actionLabel, countLabel, entityLabel, fromLabel, recordsLabel,
+            subtitleLabel, titleLabel, toLabel, usernameLabel;
+    private JPanel actionsPanel, contentPanel, filterButtonsPanel, filtersPanel,
+            headerPanel, headingPanel, recordsPanel;
+    private JScrollPane tableScrollPane;
+    private JTable auditTable;
+    private JTextField usernameField;
+    // End of variables declaration//GEN-END:variables
 }
