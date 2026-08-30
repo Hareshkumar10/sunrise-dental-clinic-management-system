@@ -1,0 +1,65 @@
+name: Ant Build and Test
+
+on:
+  push:
+    branches: [main, ui-design]
+  pull_request:
+    branches: [main, ui-design]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: sunrise_dental_clinic
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DB_URL: jdbc:mysql://127.0.0.1:3306/sunrise_dental_clinic?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: root
+      DB_PASSWORD: root
+      API_KEY: github-actions-test-key
+
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Apache Ant and MySQL client
+        run: sudo apt-get update && sudo apt-get install -y ant mysql-client
+
+      - name: Create database tables and sample records
+        run: |
+          mysql -h 127.0.0.1 -uroot -proot sunrise_dental_clinic < database/sunrise_dental_clinic_schema.sql
+          mysql -h 127.0.0.1 -uroot -proot sunrise_dental_clinic < database/sample_data.sql
+
+      - name: Run automated tests
+        run: ant clean test
+
+      - name: Build application JAR
+        run: ant jar
+
+      - name: Upload runnable project files
+        uses: actions/upload-artifact@v4
+        with:
+          name: sunrise-dental-clinic
+          path: |
+            dist/Sunrise_Dental_Clinic.jar
+            lib/AbsoluteLayout.jar
+            lib/mysql-connector-j-26.7.0.jar
+            lib/jbcrypt-0.4.jar

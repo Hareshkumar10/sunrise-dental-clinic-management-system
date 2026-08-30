@@ -103,6 +103,18 @@ public final class AppointmentDao {
         }
     }
 
+    public Optional<Appointment> findByNumber(String appointmentNumber) throws SQLException {
+        try (Connection connection = DatabaseConnection.getConnection();
+                PreparedStatement statement =
+                        connection.prepareStatement(
+                                SELECT_APPOINTMENT + " WHERE a.appointment_number = ?")) {
+            statement.setString(1, appointmentNumber);
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next() ? Optional.of(map(result)) : Optional.empty();
+            }
+        }
+    }
+
     public List<Appointment> findByPatientId(long patientId) throws SQLException {
         String sql = SELECT_APPOINTMENT + " WHERE a.patient_id = ? ORDER BY a.scheduled_start DESC";
         try (Connection connection = DatabaseConnection.getConnection();

@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /** Applies scheduling rules and coordinates appointment persistence. */
@@ -60,6 +61,13 @@ public final class AppointmentService {
             throw new IllegalArgumentException("Select a patient first.");
         }
         return appointmentDao.findByPatientId(patientId);
+    }
+
+    public Optional<Appointment> findByNumber(String appointmentNumber) throws SQLException {
+        if (appointmentNumber == null || appointmentNumber.isBlank()) {
+            throw new IllegalArgumentException("Appointment number is required.");
+        }
+        return appointmentDao.findByNumber(appointmentNumber.trim().toUpperCase());
     }
 
     public List<TreatmentOption> getTreatments() throws SQLException {
