@@ -28,36 +28,34 @@ import javax.swing.table.DefaultTableModel;
 /** Administrator screen for adding and updating dentist records. */
 public final class DentistManagementPanel extends JPanel {
     private final DentistService dentistService = new DentistService();
-    private final JTextField searchField = new JTextField(22);
-    private final JTextField codeField = new JTextField();
-    private final JTextField nameField = new JTextField();
-    private final JTextField specializationField = new JTextField();
-    private final JTextField registrationField = new JTextField();
-    private final JTextField phoneField = new JTextField();
-    private final JTextField emailField = new JTextField();
-    private final JTextField feeField = new JTextField("0.00");
-    private final JLabel modeLabel = new JLabel("Adding a new dentist");
-    private final JLabel countLabel = new JLabel("0 records");
-    private final JButton saveButton = new JButton("Add dentist");
-    private final JButton updateButton = new JButton("Update");
-    private final JButton clearButton = new JButton("Clear");
-    private final JButton statusButton = new JButton("Deactivate");
-    private final DefaultTableModel tableModel = new DefaultTableModel(
-            new String[] {"Code", "Dentist", "Specialization", "Phone", "Fee", "Status"}, 0) {
-        @Override public boolean isCellEditable(int row, int column) { return false; }
-    };
-    private final JTable dentistTable = new JTable(tableModel);
+    private DefaultTableModel tableModel;
     private List<Dentist> dentists = new ArrayList<>();
     private Dentist selectedDentist;
 
     public DentistManagementPanel() {
-        setLayout(new BorderLayout(0, 12));
-        setBackground(new Color(242, 246, 245));
-        setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
-        add(createHeader(), BorderLayout.NORTH);
-        add(createContent(), BorderLayout.CENTER);
+        initComponents();
+        configurePanel();
         configureActions();
         loadDentists();
+    }
+
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        searchField=new JTextField(22); codeField=new JTextField(); nameField=new JTextField();
+        specializationField=new JTextField(); registrationField=new JTextField(); phoneField=new JTextField();
+        emailField=new JTextField(); feeField=new JTextField("0.00"); modeLabel=new JLabel("Adding a new dentist");
+        countLabel=new JLabel("0 records"); saveButton=new JButton("Add dentist"); updateButton=new JButton("Update");
+        clearButton=new JButton("Clear"); statusButton=new JButton("Deactivate"); searchButton=new JButton("Search");
+        tableModel=new DefaultTableModel(new String[]{"Code","Dentist","Specialization","Phone","Fee","Status"},0){
+            @Override public boolean isCellEditable(int row,int column){return false;}};
+        dentistTable=new JTable(tableModel); tableScrollPane=new JScrollPane(dentistTable);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void configurePanel() {
+        setLayout(new BorderLayout(0,12)); setBackground(new Color(242,246,245));
+        setBorder(BorderFactory.createEmptyBorder(18,22,18,22));
+        add(createHeader(),BorderLayout.NORTH); add(createContent(),BorderLayout.CENTER);
     }
 
     private JPanel createHeader() {
@@ -75,7 +73,6 @@ public final class DentistManagementPanel extends JPanel {
         search.setOpaque(false);
         search.add(new JLabel("Search"));
         search.add(searchField);
-        JButton searchButton = new JButton("Search");
         searchButton.addActionListener(event -> loadDentists());
         search.add(searchButton);
         panel.add(text, BorderLayout.WEST);
@@ -97,7 +94,7 @@ public final class DentistManagementPanel extends JPanel {
                 BorderFactory.createLineBorder(new Color(218, 226, 225)),
                 BorderFactory.createEmptyBorder(12, 12, 12, 12)));
         records.add(countLabel, BorderLayout.NORTH);
-        records.add(new JScrollPane(dentistTable), BorderLayout.CENTER);
+        records.add(tableScrollPane, BorderLayout.CENTER);
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         actions.setBackground(Color.WHITE);
         statusButton.setEnabled(false);
@@ -262,4 +259,13 @@ public final class DentistManagementPanel extends JPanel {
     private void showError(String message) {
         JOptionPane.showMessageDialog(this, message, "Dentist operation failed", JOptionPane.ERROR_MESSAGE);
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private JButton clearButton, saveButton, searchButton, statusButton, updateButton;
+    private JLabel countLabel, modeLabel;
+    private JTable dentistTable;
+    private JScrollPane tableScrollPane;
+    private JTextField codeField, emailField, feeField, nameField, phoneField,
+            registrationField, searchField, specializationField;
+    // End of variables declaration//GEN-END:variables
 }
