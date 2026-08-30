@@ -17,26 +17,12 @@ import javax.swing.*;
 public final class ClinicalRecordPanel extends JPanel {
 
     private final ClinicalRecordService recordService = new ClinicalRecordService();
-    private final JComboBox<String> appointmentCombo = new JComboBox<>();
-    private final JLabel patientLabel = new JLabel("Select an appointment");
-    private final JLabel statusLabel = new JLabel("No record selected");
-    private final JTextArea findingsArea = area();
-    private final JTextArea treatmentArea = area();
-    private final JTextArea prescriptionArea = area();
-    private final DatePickerField followUpDateField = new DatePickerField();
-    private final JTextField followUpAdviceField = new JTextField();
-    private final JButton saveButton = new JButton("Save draft");
-    private final JButton completeButton = new JButton("Complete visit");
-    private final JButton amendmentButton = new JButton("Add amendment");
     private List<ClinicalAppointment> appointments = new ArrayList<>();
     private ClinicalRecord currentRecord;
 
     public ClinicalRecordPanel() {
-        setLayout(new BorderLayout());
-        setBackground(new Color(242, 246, 245));
-        setPreferredSize(sunrise.dental.clinic.ui.theme.UiConstants.PAGE_SIZE);
-        add(header(), BorderLayout.NORTH);
-        add(content(), BorderLayout.CENTER);
+        initComponents();
+        configurePanel();
         appointmentCombo.addActionListener(event -> loadSelectedRecord());
         saveButton.addActionListener(event -> saveDraft());
         completeButton.addActionListener(event -> completeVisit());
@@ -44,124 +30,46 @@ public final class ClinicalRecordPanel extends JPanel {
         loadAppointments();
     }
 
-    private JPanel header() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(BorderFactory.createEmptyBorder(18, 28, 18, 28));
-        JLabel title = new JLabel("Clinical Records");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 27));
-        title.setForeground(new Color(16, 63, 70));
-        JLabel subtitle =
-                new JLabel("Document findings, treatment, prescription and follow-up care");
-        subtitle.setForeground(new Color(99, 111, 112));
-        title.setAlignmentX(LEFT_ALIGNMENT);
-        subtitle.setAlignmentX(LEFT_ALIGNMENT);
-        panel.add(title);
-        panel.add(Box.createVerticalStrut(5));
-        panel.add(subtitle);
-        return panel;
-    }
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        headerPanel=new JPanel(); titleLabel=new JLabel(); subtitleLabel=new JLabel(); bodyPanel=new JPanel();
+        selectionPanel=new JPanel(); patientLabel=new JLabel(); appointmentCombo=new JComboBox<>(); statusLabel=new JLabel();
+        recordTabs=new JTabbedPane(); notesPanel=new JPanel(); findingsLabel=new JLabel(); findingsScroll=new JScrollPane();
+        findingsArea=new JTextArea(); treatmentLabel=new JLabel(); treatmentScroll=new JScrollPane(); treatmentArea=new JTextArea();
+        followPanel=new JPanel(); prescriptionLabel=new JLabel(); prescriptionScroll=new JScrollPane(); prescriptionArea=new JTextArea();
+        followDateLabel=new JLabel(); followUpDateField=new DatePickerField(); followAdviceLabel=new JLabel(); followUpAdviceField=new JTextField();
+        actionsPanel=new JPanel(); amendmentButton=new JButton(); historyButton=new JButton(); saveButton=new JButton(); completeButton=new JButton();
+        setMinimumSize(new Dimension(820,600)); setLayout(new BorderLayout());
+        headerPanel.setLayout(new GridLayout(2,1,0,5)); titleLabel.setText("Clinical Records"); headerPanel.add(titleLabel);
+        subtitleLabel.setText("Document findings, treatment, prescription and follow-up care"); headerPanel.add(subtitleLabel); add(headerPanel,BorderLayout.NORTH);
+        bodyPanel.setLayout(new BorderLayout(0,14)); selectionPanel.setLayout(new FlowLayout(FlowLayout.LEFT,14,10));
+        patientLabel.setText("Select an appointment"); selectionPanel.add(patientLabel); selectionPanel.add(appointmentCombo);
+        statusLabel.setText("No record selected"); selectionPanel.add(statusLabel); bodyPanel.add(selectionPanel,BorderLayout.NORTH);
+        notesPanel.setLayout(new GridLayout(2,2,12,8)); findingsLabel.setText("Clinical findings *"); notesPanel.add(findingsLabel);
+        treatmentLabel.setText("Treatment notes *"); notesPanel.add(treatmentLabel); findingsArea.setLineWrap(true); findingsArea.setWrapStyleWord(true);
+        findingsScroll.setViewportView(findingsArea); notesPanel.add(findingsScroll); treatmentArea.setLineWrap(true); treatmentArea.setWrapStyleWord(true);
+        treatmentScroll.setViewportView(treatmentArea); notesPanel.add(treatmentScroll); recordTabs.addTab("Clinical notes",notesPanel);
+        followPanel.setLayout(new GridLayout(6,1,0,7)); prescriptionLabel.setText("Prescription / medicine"); followPanel.add(prescriptionLabel);
+        prescriptionArea.setLineWrap(true); prescriptionArea.setWrapStyleWord(true); prescriptionScroll.setViewportView(prescriptionArea); followPanel.add(prescriptionScroll);
+        followDateLabel.setText("Follow-up date"); followPanel.add(followDateLabel); followPanel.add(followUpDateField);
+        followAdviceLabel.setText("Follow-up advice"); followPanel.add(followAdviceLabel); followPanel.add(followUpAdviceField); recordTabs.addTab("Prescription & follow-up",followPanel);
+        bodyPanel.add(recordTabs,BorderLayout.CENTER); actionsPanel.setLayout(new FlowLayout(FlowLayout.RIGHT,10,10));
+        amendmentButton.setText("Add amendment"); actionsPanel.add(amendmentButton); historyButton.setText("View amendments"); actionsPanel.add(historyButton);
+        saveButton.setText("Save draft"); actionsPanel.add(saveButton); completeButton.setText("Complete visit"); actionsPanel.add(completeButton);
+        bodyPanel.add(actionsPanel,BorderLayout.SOUTH); add(bodyPanel,BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
 
-    private JPanel content() {
-        JPanel outer = new JPanel(new BorderLayout(0, 14));
-        outer.setOpaque(false);
-        outer.setBorder(BorderFactory.createEmptyBorder(18, 26, 24, 26));
-        outer.add(selectionPanel(), BorderLayout.NORTH);
-        outer.add(recordPanel(), BorderLayout.CENTER);
-        return outer;
-    }
-
-    private JPanel selectionPanel() {
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(new Color(244, 247, 246));
-        panel.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
-        patientLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        patientLabel.setForeground(new Color(16, 63, 70));
-        GridBagConstraints left = constraints(0, 0);
-        left.weightx = 0.35;
-        left.fill = GridBagConstraints.HORIZONTAL;
-        panel.add(patientLabel, left);
-        GridBagConstraints combo = constraints(1, 0);
-        combo.weightx = 0.5;
-        combo.fill = GridBagConstraints.HORIZONTAL;
-        panel.add(appointmentCombo, combo);
-        statusLabel.setForeground(new Color(99, 111, 112));
-        panel.add(statusLabel, constraints(2, 0));
-        return panel;
-    }
-
-    private JPanel recordPanel() {
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
-        addAreaPair(
-                panel,
-                0,
-                "Clinical findings *",
-                findingsArea,
-                "Treatment notes *",
-                treatmentArea,
-                115);
-        addAreaPair(
-                panel,
-                2,
-                "Prescription / medicine",
-                prescriptionArea,
-                "Follow-up advice",
-                followUpAdviceField,
-                70);
-        addCell(panel, label("Follow-up date"), 0, 4, 1);
-        GridBagConstraints date = constraints(0, 5);
-        date.weightx = 1;
-        date.fill = GridBagConstraints.HORIZONTAL;
-        panel.add(followUpDateField, date);
-
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        actions.setOpaque(false);
-        styleSecondary(amendmentButton);
-        styleSecondary(saveButton);
-        stylePrimary(completeButton);
-        actions.add(amendmentButton);
-        JButton historyButton = new JButton("View amendments");
-        styleSecondary(historyButton);
+    private void configurePanel() {
+        setBackground(new Color(242,246,245)); setPreferredSize(sunrise.dental.clinic.ui.theme.UiConstants.PAGE_SIZE);
+        headerPanel.setBackground(Color.WHITE); headerPanel.setBorder(BorderFactory.createEmptyBorder(18,28,18,28));
+        titleLabel.setFont(new Font("Segoe UI",Font.BOLD,27)); titleLabel.setForeground(new Color(16,63,70)); subtitleLabel.setForeground(new Color(99,111,112));
+        bodyPanel.setOpaque(false); bodyPanel.setBorder(BorderFactory.createEmptyBorder(18,26,24,26)); selectionPanel.setBackground(new Color(244,247,246));
+        patientLabel.setFont(new Font("Segoe UI",Font.BOLD,14)); patientLabel.setForeground(new Color(16,63,70)); statusLabel.setForeground(new Color(99,111,112));
+        notesPanel.setBorder(BorderFactory.createEmptyBorder(16,20,16,20)); followPanel.setBorder(BorderFactory.createEmptyBorder(16,20,16,20));
+        for (JLabel label:new JLabel[]{findingsLabel,treatmentLabel,prescriptionLabel,followDateLabel,followAdviceLabel}) { label.setFont(new Font("Segoe UI",Font.BOLD,13)); label.setForeground(new Color(45,59,61)); }
+        styleSecondary(amendmentButton); styleSecondary(historyButton); styleSecondary(saveButton); stylePrimary(completeButton);
         historyButton.addActionListener(event -> showAmendmentHistory());
-        actions.add(historyButton);
-        actions.add(saveButton);
-        actions.add(completeButton);
-        GridBagConstraints buttons = constraints(0, 6);
-        buttons.gridwidth = 2;
-        buttons.weightx = 1;
-        buttons.fill = GridBagConstraints.HORIZONTAL;
-        panel.add(actions, buttons);
-        return panel;
-    }
-
-    private void addAreaPair(
-            JPanel panel,
-            int row,
-            String leftText,
-            JComponent left,
-            String rightText,
-            JComponent right,
-            int height) {
-        addCell(panel, label(leftText), 0, row, 0.5);
-        addCell(panel, label(rightText), 1, row, 0.5);
-        addCell(panel, wrap(left, height), 0, row + 1, 0.5);
-        addCell(panel, wrap(right, height), 1, row + 1, 0.5);
-    }
-
-    private JComponent wrap(JComponent component, int height) {
-        if (component instanceof JTextArea) {
-            JScrollPane scroll = new JScrollPane(component);
-            scroll.setPreferredSize(new Dimension(250, height));
-            return scroll;
-        }
-        JPanel holder = new JPanel(new BorderLayout());
-        holder.setOpaque(false);
-        holder.setPreferredSize(new Dimension(250, height));
-        holder.add(component, BorderLayout.NORTH);
-        return holder;
     }
 
     private void loadAppointments() {
@@ -374,4 +282,17 @@ public final class ClinicalRecordPanel extends JPanel {
     private void showError(String message) {
         JOptionPane.showMessageDialog(this, message, "Clinical record", JOptionPane.ERROR_MESSAGE);
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private JButton amendmentButton, completeButton, historyButton, saveButton;
+    private JComboBox<String> appointmentCombo;
+    private DatePickerField followUpDateField;
+    private JLabel findingsLabel, followAdviceLabel, followDateLabel, patientLabel,
+            prescriptionLabel, statusLabel, subtitleLabel, titleLabel, treatmentLabel;
+    private JPanel actionsPanel, bodyPanel, followPanel, headerPanel, notesPanel, selectionPanel;
+    private JScrollPane findingsScroll, prescriptionScroll, treatmentScroll;
+    private JTabbedPane recordTabs;
+    private JTextArea findingsArea, prescriptionArea, treatmentArea;
+    private JTextField followUpAdviceField;
+    // End of variables declaration//GEN-END:variables
 }
