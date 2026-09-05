@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 public final class PatientService {
 
     private static final Pattern NAME = Pattern.compile("[\\p{L} .'-]{2,60}");
-    private static final Pattern PHONE = Pattern.compile("[+]?[0-9][0-9 ()-]{6,19}");
+    private static final Pattern PHONE = Pattern.compile("^0[0-9]{9}$");
     private static final Pattern EMAIL =
             Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$", Pattern.CASE_INSENSITIVE);
 
@@ -97,7 +97,7 @@ public final class PatientService {
         String contact = required(patient.contactNumber(), "Contact number");
         if (!PHONE.matcher(contact).matches()) {
             throw new IllegalArgumentException(
-                    "Enter a valid contact number with 7 to 20 characters.");
+                    "Enter a valid Sri Lankan contact number with 10 digits.");
         }
 
         LocalDate birthDate = patient.dateOfBirth();
